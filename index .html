@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Call Trainer Pro — Studio</title>
+<style>
+  :root {
+    --bg:#0d1110;
+    --panel:#141a18;
+    --panel-2:#19211e;
+    --ink:#f2f5f3;
+    --mute:#93a199;
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(255,255,255,.16);
+    --accent:#22c57e;
+    --accent-dim:rgba(34,197,126,.14);
+    --accent-h:#19a869;
+    --warn:#f59e0b;
+    --danger:#ef4444;
+    --radius:14px;
+    --shadow:0 18px 44px rgba(0,0,0,.38);
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0;
+    background:radial-gradient(circle at 15% -10%, rgba(34,197,126,.11), transparent 42%),
+               radial-gradient(circle at 88% 0%, rgba(245,158,11,.08), transparent 36%),
+               var(--bg);
+    color:var(--ink);
+    font:14px/1.55 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    padding:22px 20px 44px;
+  }
+  .wrap { max-width:1240px; margin:0 auto; }
+
+  /* Topbar */
+  .topbar {
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    flex-wrap:wrap; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--line);
+  }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand-mark {
+    width:38px; height:38px; border-radius:10px;
+    background:linear-gradient(135deg,#22c57e,#0e7490);
+    display:grid; place-items:center; font-weight:800; color:#07130d; font-size:15px;
+    box-shadow:0 6px 18px rgba(34,197,126,.25);
+  }
+  h1 { font-size:21px; margin:0; letter-spacing:-.02em; font-weight:700; }
+  .sub { margin:1px 0 0; color:var(--mute); font-size:12.5px; }
+
+  .nav { display:flex; gap:6px; background:var(--panel); padding:4px; border-radius:11px; border:1px solid var(--line); }
+  .nav-btn {
+    background:transparent; color:var(--mute); border:0; border-radius:8px;
+    padding:8px 14px; font:600 13px/1 inherit; cursor:pointer; transition:.15s ease;
+  }
+  .nav-btn:hover { color:var(--ink); background:rgba(255,255,255,.04); }
+  .nav-btn.active { background:var(--panel-2); color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,.3); border:1px solid var(--line-strong); }
+
+  .pane { display:none; }
+  .pane.active { display:block; }
+
+  /* Layout */
+  .grid { display:grid; grid-template-columns:410px 1fr; gap:18px; align-items:start; }
+  @media (max-width:980px) { .grid { grid-template-columns:1fr; } }
+  .stack { display:flex; flex-direction:column; gap:14px; }
+
+  .card {
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .card-head {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin-bottom:12px;
+  }
+  .card-title {
+    font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--mute); margin:0;
+  }
+
+  label { display:block; font-weight:600; font-size:12.5px; color:#d7e0db; margin:0 0 6px; }
+  select, input[type=password], input[type=text], textarea {
+    width:100%; background:#0e1311; color:var(--ink);
+    border:1px solid var(--line-strong); border-radius:9px;
+    padding:9px 11px; font:13.5px/1.4 inherit; transition:border-color .15s, box-shadow .15s;
+  }
+  select:focus, input:focus, textarea:focus {
+    outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(34,197,126,.16);
+  }
+  textarea { min-height:108px; resize:vertical; font-size:12.5px; line-height:1.48; }
+  .row { margin-bottom:12px; } .row:last-child { margin-bottom:0; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+  .key-row { display:flex; gap:8px; }
+  .key-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:5px; font-size:11.5px; }
+  .key-ok { color:var(--accent); font-weight:600; }
+
+  /* Segmented mode control */
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#0e1311; padding:4px; border-radius:10px; border:1px solid var(--line); }
+  .seg-btn {
+    background:transparent; color:var(--mute); border:0; border-radius:7px;
+    padding:8px 10px; font:600 13px/1.2 inherit; cursor:pointer; transition:.15s;
+  }
+  .seg-btn.active { background:var(--accent-dim); color:#7ef0b9; border:1px solid rgba(34,197,126,.38); }
+
+  .subbox {
+    margin-top:10px; padding:12px; border-radius:10px;
+    background:rgba(255,255,255,.025); border:1px solid var(--line);
+  }
+  .real-alert {
+    margin-top:10px; padding:10px 12px; border-radius:10px;
+    background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.28);
+    color:#fca5a5; font-size:12px; display:none;
+  }
+
+  .chk-row { display:flex; flex-direction:column; gap:8px; }
+  .chk { display:flex; align-items:center; gap:9px; font-weight:500; font-size:12.5px; color:#d7e0db; cursor:pointer; margin:0; }
+  .chk input { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
+
+  /* Call Console */
+  .call-bar {
+    display:flex; align-items:center; gap:10px; padding:12px 14px;
+    background:#0e1311; border:1px solid var(--line-strong); border-radius:11px;
+  }
+  .dot { width:10px; height:10px; border-radius:50%; background:#5c6962; flex:none; }
+  .dot.live { background:var(--accent); box-shadow:0 0 10px var(--accent); animation:blink 1.4s infinite; }
+  .dot.talk { background:var(--warn); box-shadow:0 0 10px var(--warn); }
+  .dot.muted { background:#64748b; }
+  @keyframes blink { 50% { opacity:.35; } }
+  .state-txt { font-weight:700; font-size:14px; }
+  .persona-pill {
+    font-size:11.5px; color:var(--mute); background:rgba(255,255,255,.05);
+    padding:3px 9px; border-radius:999px; border:1px solid var(--line);
+  }
+  .timer { margin-left:auto; font-variant-numeric:tabular-nums; font-weight:700; font-size:14px; color:#cbd5cf; }
+
+  .meters { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:11px; }
+  .meter-item { display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--mute); }
+  .meter-track { flex:1; height:6px; background:#0e1311; border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+  .meter-fill { height:100%; width:0%; transition:width .06s linear; }
+  .meter-fill.mic { background:linear-gradient(90deg,#16a34a,#4ade80); }
+  .meter-fill.spk { background:linear-gradient(90deg,#d97706,#fbbf24); }
+
+  .log { font-size:12.5px; color:var(--mute); margin-top:10px; min-height:18px; white-space:pre-line; }
+  .log.err { color:#f87171; font-weight:500; }
+
+  .actions { display:grid; grid-template-columns:1.35fr 1fr 1fr auto; gap:8px; margin-top:14px; }
+  @media (max-width:600px) { .actions { grid-template-columns:1fr 1fr; } }
+
+  button {
+    font:600 13px/1.2 inherit; border:0; border-radius:9px; padding:10px 13px;
+    cursor:pointer; transition:.15s ease; color:#fff; background:var(--accent);
+  }
+  button.primary { color:#06130c; background:var(--accent); }
+  button.primary:hover:not(:disabled) { background:var(--accent-h); }
+  button.danger { background:var(--danger); color:#fff; }
+  button.danger:hover:not(:disabled) { background:#dc2626; }
+  button.ghost {
+    background:rgba(255,255,255,.04); color:var(--ink);
+    border:1px solid var(--line-strong);
+  }
+  button.ghost:hover:not(:disabled) { background:rgba(255,255,255,.09); }
+  button.ghost.active-mute { background:rgba(245,158,11,.18); border-color:var(--warn); color:#fcd34d; }
+  button:disabled { opacity:.38; cursor:not-allowed; }
+
+  .sub-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .sub-actions button { padding:7px 11px; font-size:12px; }
+
+  /* Metrics */
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  @media (max-width:640px) { .kpis { grid-template-columns:repeat(2,1fr); } }
+  .kpi {
+    background:#0e1311; border:1px solid var(--line); border-radius:10px;
+    padding:11px; text-align:center;
+  }
+  .kpi .v { font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .kpi .l { font-size:11px; color:var(--mute); margin-top:2px; }
+  .weak-banner {
+    margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12px; display:none;
+    background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.28); color:#fca5a5;
+  }
+
+  /* Transcript */
+  .tr {
+    background:#0e1311; border:1px solid var(--line); border-radius:10px;
+    padding:12px 14px; max-height:330px; overflow:auto; font-size:13px;
+  }
+  .tr .empty { color:var(--mute); font-style:italic; margin:0; }
+  .tr p { margin:0 0 9px; padding-bottom:9px; border-bottom:1px solid rgba(255,255,255,.05); }
+  .tr p:last-child { margin:0; padding:0; border:0; }
+  .tr .u strong { color:#4ade80; }
+  .tr .m strong { color:#fbbf24; }
+
+  /* Live Tab */
+  .live-wrap { max-width:540px; margin:12px auto; }
+  .phone {
+    background:linear-gradient(180deg,#171f1c 0%,#111614 100%);
+    border:1px solid var(--line-strong); border-radius:24px; padding:30px 24px;
+    text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  .avatar {
+    width:82px; height:82px; border-radius:50%; margin:0 auto 14px;
+    display:grid; place-items:center; font-size:28px; font-weight:800;
+    background:rgba(34,197,126,.14); color:#6ee7b7; border:2px solid rgba(34,197,126,.35);
+  }
+  .phone-title { font-size:21px; font-weight:700; margin:0; }
+  .phone-sub { font-size:13px; color:var(--mute); margin:5px 0 20px; }
+  .phone-btns { display:flex; justify-content:center; gap:12px; margin-top:22px; }
+  .phone-btns button { border-radius:999px; padding:13px 24px; font-size:14px; }
+
+  /* History */
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); }
+  .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:rgba(34,197,126,.14); color:#6ee7b7; }
+  .tag.med { background:rgba(245,158,11,.15); color:#fcd34d; }
+  .tag.hard { background:rgba(239,68,68,.16); color:#fca5a5; }
+
+  small { color:var(--mute); font-size:11.5px; }
+  a { color:#6ee7b7; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  /* ===== v10 ===== */
+  :root{--u:0;--b:0}
+  input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;font:inherit;background:var(--panel-2);color:var(--ink)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .stage{text-align:center;padding:4px 0 14px}
+  .avatar{position:relative}
+  .avatar.sm{width:84px;height:84px;margin:8px auto 12px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;background:linear-gradient(145deg,var(--panel-2),#10201a);border:1px solid var(--line-strong);color:var(--accent)}
+  .avatar::before,.avatar::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--accent);opacity:calc(.12 + var(--u)*.88);transform:scale(calc(1 + var(--u)*.2));pointer-events:none}
+  .avatar::after{inset:-16px;border-color:var(--warn);opacity:calc(.08 + var(--b)*.92);transform:scale(calc(1 + var(--b)*.22))}
+  @media (prefers-reduced-motion:reduce){.avatar::before,.avatar::after{transform:none}}
+  .st-name{font-size:17px;font-weight:700}
+  .tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .tags span{background:var(--panel-2);border:1px solid var(--line);color:var(--mute);font-size:11.5px;padding:2px 10px;border-radius:999px}
+  .tr p{padding:8px 12px;border-radius:12px;background:var(--panel-2);max-width:90%}
+  .tr p.u{margin-left:auto;background:var(--accent-dim)}
+  .tr p.c{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);max-width:100%}
+  .tr .c strong{color:var(--warn)}
+  .outcome{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--mute)}
+  .outcome button{padding:7px 11px;font-size:12.5px}
+  .outcome button.on{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+  .dash-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+  @media (max-width:900px){.dash-kpis{grid-template-columns:repeat(2,1fr)}}
+  .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:900px){.dash-grid{grid-template-columns:1fr}}
+  .chart svg{display:block}.empty{color:var(--mute);font-style:italic;margin:0}
+  .heat{display:grid;grid-template-columns:repeat(14,1fr);gap:5px}
+  .hc{aspect-ratio:1;border-radius:4px;background:var(--panel-2);border:1px solid var(--line)}
+  .hc.l1{background:rgba(34,197,126,.3)}.hc.l2{background:rgba(34,197,126,.5)}.hc.l3{background:rgba(34,197,126,.75)}.hc.l4{background:var(--accent)}
+  .lvl-row{display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px;align-items:center;margin-bottom:9px;font-size:13px}
+  .lvl-bar{height:8px;border-radius:99px;background:var(--panel-2);overflow:hidden}.lvl-bar i{display:block;height:100%;background:var(--accent)}
+  .tips{margin:0;padding-left:18px}.tips li{margin-bottom:7px}
+  #dTop{display:flex;gap:6px;flex-wrap:wrap}
+
+  /* ===== v11 WhatsApp ===== */
+  .wa-grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+  @media (max-width:900px){.wa-grid{grid-template-columns:1fr}}
+  .wa-phone{display:flex;flex-direction:column;height:640px;max-width:520px;width:100%;border-radius:22px;overflow:hidden;border:1px solid var(--line-strong);background:#0b141a;box-shadow:var(--shadow)}
+  .wa-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#202c33}
+  .wa-av{width:38px;height:38px;border-radius:50%;background:#2a3942;display:grid;place-items:center;font-weight:700;color:#8fd3b6}
+  .wa-head b{display:block;font-size:14.5px;color:#e9edef}.wa-head small{margin:0;color:#8696a0;font-size:12px}
+  .wa-thermo{height:5px;background:#202c33}.wa-thermo i{display:block;height:100%;width:45%;background:linear-gradient(90deg,#e5584a,#f0b04a,#22c57e);transition:width .6s}
+  #waBody{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:5px;background:#0b141a}
+  .wa-row{display:flex}.wa-row.out{justify-content:flex-end}
+  .wa-b{max-width:82%;padding:6px 9px 4px;border-radius:9px;font-size:14px;line-height:1.4;color:#e9edef;background:#202c33;white-space:pre-wrap;word-break:break-word}
+  .wa-row.out .wa-b{background:#005c4b}
+  .wa-meta{display:block;text-align:right;font-size:10.5px;color:#8696a0;margin-top:2px}
+  .wa-tk{margin-left:4px;color:#8696a0}.wa-tk.rd{color:#53bdeb}
+  .wa-sys{align-self:center;background:#182229;color:#8696a0;font-size:12px;padding:4px 12px;border-radius:8px;margin:6px 0}
+  .wa-att{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#111b21;border-top:1px solid #202c33}
+  .wa-att button{background:#202c33;color:#e9edef;border:0;padding:6px 10px;border-radius:99px;font-size:12px}
+  .wa-in{display:flex;gap:8px;padding:8px 10px;background:#202c33}
+  .wa-in input{flex:1;border-radius:99px;border:0;background:#2a3942;color:#e9edef;padding:10px 14px;font:inherit}
+  .wa-in button{border-radius:50%;width:42px;height:42px;padding:0;background:#00a884;color:#06150e}
+  .wa-site{width:230px;border-radius:8px;overflow:hidden;background:#fff;color:#111;margin-bottom:3px}
+  .wa-bar{background:#e8eaed;font-size:10.5px;padding:4px 8px;color:#555}
+  .wa-hero{background:linear-gradient(135deg,#0e7490,#22c57e);color:#fff;padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+  .wa-hero b{font-size:16px}.wa-hero small{margin:0;color:#e6fff4;font-size:11px}
+  .wa-cta{align-self:flex-start;background:#fff;color:#0e7490;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;margin-top:4px}
+  .wa-feat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;font-size:10px;color:#333}.wa-feat i{background:#f1f3f4;padding:8px 2px;text-align:center;font-style:normal;border-radius:4px}
+  .wa-sim{display:block;font-size:9.5px;color:#888;padding:0 8px 4px}
+  .wa-doc{display:flex;gap:10px;align-items:center;background:#0b141a;border-radius:8px;padding:9px;min-width:210px}
+  .wa-doc span{background:#e5584a;color:#fff;font-weight:700;font-size:11px;padding:8px 6px;border-radius:5px}
+  .wa-doc small{margin:0;color:#8696a0;display:block}
+  .wa-lk{background:#0b141a;border-radius:8px;overflow:hidden;min-width:210px}.wa-lk div{padding:7px 9px}.wa-lk small{margin:0;color:#8696a0;display:block}
+  #waReport{white-space:pre-wrap;font-size:13px;margin-top:12px;display:none;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .co-chips{display:flex;flex-direction:column;gap:8px}.co-chips button{text-align:left}
+  .wa-b strong{color:#8fd3b6}
+  .rep-box{white-space:pre-wrap;font-size:13px;margin-top:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:4px}
+  .lv{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);font-weight:500;transition:border-color .15s,transform .1s,background .15s}
+  .lv:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px);background:var(--panel-2)}
+  .lv b{font-size:17px;color:var(--accent)}.lv span{font-size:12px;line-height:1.2;text-align:center}.lv small{margin:0;color:var(--warn);font-size:10.5px;letter-spacing:1px}
+  .lv.on{border-color:var(--accent);background:var(--accent-dim)}
+  .lv.done::after{content:"✓";position:absolute;top:5px;right:8px;color:var(--accent);font-size:12px}
+  .lv{position:relative}.lv.boss{border-color:var(--warn);background:linear-gradient(160deg,rgba(245,158,11,.14),transparent)}.lv.boss b{color:var(--warn)}
+  .card{transition:border-color .2s}.card:hover{border-color:var(--line-strong)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">CC</div>
+      <div>
+        <h1>Cold Call Trainer Pro</h1>
+        <p class="sub">Voce realistica, WhatsApp, dashboard dei progressi, feedback con voto e storico</p>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Sezioni">
+      <button class="nav-btn active" data-tab="train">Chiamata</button>
+      <button class="nav-btn" data-tab="live">Live Casuale</button>
+      <button class="nav-btn" data-tab="coach">Coach</button>
+      <button class="nav-btn" data-tab="wa">WhatsApp</button>
+      <button class="nav-btn" data-tab="dash">Dashboard</button>
+      <button class="nav-btn" data-tab="history">Storico</button>
+    </nav>
+  </div>
+
+  <!-- SEZIONE 1: CHIAMATA -->
+  <div id="pane-train" class="pane active">
+    <div class="grid">
+      <!-- Sinistra: Impostazioni -->
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">1. Chiave API &amp; Audio</h2></div>
+          <div class="row">
+            <label for="key">Chiave API Gemini</label>
+            <div class="key-row">
+              <input id="key" type="password" placeholder="AIza..." autocomplete="off">
+              <button id="clearKey" class="ghost" type="button">Cancella</button>
+            </div>
+            <div class="key-meta">
+              <span id="keySaved" class="key-ok"></span>
+              <small><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Ottieni chiave su AI Studio</a></small>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="micSelect">Microfono</label>
+            <select id="micSelect"><option value="">Microfono predefinito di sistema</option></select>
+          </div>
+
+          <div class="row">
+            <label for="voiceOverride">Timbro vocale (opzionale)</label>
+            <select id="voiceOverride">
+              <option value="auto" selected>Automatico per personaggio (consigliato)</option>
+              <option value="Fenrir">Fenrir — Maschile energico / ruvido</option>
+              <option value="Algenib">Algenib — Maschile profondo / graffiante</option>
+              <option value="Charon">Charon — Maschile calmo / serio</option>
+              <option value="Orus">Orus — Maschile deciso / diretto</option>
+              <option value="Puck">Puck — Maschile vivo / informale</option>
+              <option value="Kore">Kore — Femminile pacata / schietta al banco</option>
+              <option value="Leda">Leda — Femminile giovane / scattante</option>
+              <option value="Aoede">Aoede — Femminile disinvolta / sicura</option>
+            </select>
+          </div>
+
+          <div class="row"><label for="swear">Linguaggio dell'interlocutore</label>
+            <select id="swear"><option value="off">Pulito</option><option value="mid" selected>Colorito (ogni tanto una parolaccia)</option><option value="hard">Volgare e diretto</option></select></div>
+          <div class="row"><label for="engine">Motore voce</label>
+            <select id="engine"><option value="auto">Automatico (Gemini 3.8 / Live 1)</option><option value="emotivo">Emotivo (Gemini 2.5 Native Audio: segue il tono)</option></select>
+            <small>Se "Emotivo" non è disponibile per la tua chiave, passa da solo al motore automatico.</small><small id="usage" style="margin-top:6px"></small></div>
+          <div class="row"><label for="patience">Pazienza dopo la tua frase: <b id="patV">1000</b> ms</label>
+            <input type="range" id="patience" min="600" max="1600" step="100" value="1000"></div>
+          <div class="row chk-row">
+            <label class="chk"><input type="checkbox" id="noise"> Rumore di fondo ambientale (locale/strada/ufficio)</label>
+            <label class="chk"><input type="checkbox" id="allowAttacks" checked> Attacchi verbali realistici + chiusura chiamata se ti attaccano</label>
+            <label class="chk"><input type="checkbox" id="distractions" checked> Distrazioni reali al telefono (clienti, lavoro, esitazioni, cambio idea)</label>
+            <label class="chk"><input type="checkbox" id="phoneFx" checked> Effetto linea telefonica (voce da telefono)</label>
+            <label class="chk"><input type="checkbox" id="ring" checked> Squillo prima che rispondano</label>
+            <label class="chk"><input type="checkbox" id="autoFb"> Feedback automatico quando riattaccano</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Il tuo pitch (chi chiama)</h2></div>
+          <div class="two row"><div><label for="cName">Il tuo nome</label><input type="text" id="cName" value="Nico"></div>
+            <div><label for="cCompany">Agenzia</label><input type="text" id="cCompany" value="agenzia digitale AI-First"></div></div>
+          <div class="row"><label for="cOffer">Cosa proponi</label><input type="text" id="cOffer" value="siti web professionali in 48-72 ore a prezzo fisso, più marketing ricorrente"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">2. Livello &amp; Modalità</h2></div>
+
+          <div class="row">
+            <label>Scala dei livelli <b id="ladderProg" style="float:right;color:var(--accent)"></b></label>
+            <div id="ladder" class="ladder"></div>
+            <select id="who" style="display:none" aria-hidden="true"></select>
+          </div>
+
+          <div class="row">
+            <label>Modalità</label>
+            <div class="seg">
+              <button type="button" class="seg-btn active" id="btnModeTrain">Allenamento</button>
+              <button type="button" class="seg-btn" id="btnModeReal">Reale</button>
+            </div>
+
+            <!-- Sbloccato in Allenamento -->
+            <div id="trainingGoalsBox" class="subbox">
+              <div class="two row">
+                <div>
+                  <label for="goal">Obiettivo chiamata</label>
+                  <select id="goal">
+                    <option value="whatsapp">Strappare WhatsApp diretto</option>
+                    <option value="meeting">Fissare call / appuntamento (15m)</option>
+                    <option value="pitch">Reggere 3 obiezioni senza difenderti</option>
+                    <option value="gatekeeper">Superare il filtro (segreteria/staff)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="diff">Difficoltà</label>
+                  <select id="diff">
+                    <option value="facile">Facile (curioso)</option>
+                    <option value="media" selected>Media (occupato/diffidente)</option>
+                    <option value="dura">Dura (tagliente/chiusura rapida)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <label for="mode">Focus allenamento</label>
+                <select id="mode">
+                  <option value="full" selected>Chiamata completa realistica</option>
+                  <option value="opener">Focus apertura (primi 20 secondi)</option>
+                  <option value="objections">Focus obiezioni (prezzo, tempo, scetticismo)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="realModeHint" class="real-alert">
+              <strong>Modalità Reale:</strong> nessuna trascrizione in diretta, pressione alta, rumore ambientale attivo e nessun obiettivo guidato.
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="prompt">Prompt personaggio (modificabile)</label>
+            <textarea id="prompt"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Destra: Console, Analisi & Trascrizione -->
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Console vocale</h2>
+            <span class="persona-pill" id="activePersonaPill">Lvl 1 • Barista</span>
+          </div>
+
+          <div class="stage"><div id="stAvatar" class="avatar sm">G</div><div id="stName" class="st-name"></div><div id="stTags" class="tags"></div><div id="heard" style="min-height:18px;margin-top:8px;font-size:12.5px;color:var(--mute)"></div></div>
+          <div class="call-bar">
+            <span id="dot" class="dot"></span>
+            <span id="st" class="state-txt">Pronto</span>
+            <span id="timer" class="timer">00:00</span>
+          </div>
+
+          <div class="meters">
+            <div class="meter-item">
+              <span>Mic</span>
+              <div class="meter-track"><div id="vu" class="meter-fill mic"></div></div>
+            </div>
+            <div class="meter-item">
+              <span>Voce AI</span>
+              <div class="meter-track"><div id="spk" class="meter-fill spk"></div></div>
+            </div>
+          </div>
+
+          <div id="log" class="log"></div>
+
+          <div class="actions">
+            <button id="go" class="primary" type="button">Chiama</button>
+            <button id="muteBtn" class="ghost" type="button" disabled title="Muta / Smuta microfono (tasto M)">Muto</button>
+            <button id="fb" class="ghost" type="button" disabled>Feedback</button>
+            <button id="end" class="danger" type="button" disabled>Riaggancia</button>
+          </div>
+
+          <div class="sub-actions">
+            <button id="fbText" class="ghost" type="button" disabled>Report tono &amp; psicologia</button>
+            <button id="saveCall" class="ghost" type="button" disabled>Salva nello storico</button>
+            <button id="fbLocal" class="ghost" type="button">Analisi offline (gratis)</button>
+            <button id="copyTr" class="ghost" type="button">Copia trascrizione</button>
+          </div>
+          <div id="localRep" class="rep-box" style="display:none"></div>
+          <div class="outcome"><span>Esito:</span><button class="ghost" data-o="ok">Obiettivo raggiunto</button><button class="ghost" data-o="mid">Quasi</button><button class="ghost" data-o="ko">Non raggiunto</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Analisi parole &amp; ritmo</h2></div>
+          <div class="kpis" style="grid-template-columns:repeat(5,1fr);">
+            <div class="kpi"><div id="mRatio" class="v">0%</div><div class="l">Tuo tempo parlato</div></div>
+            <div class="kpi"><div id="mWpm" class="v">0</div><div class="l">Parole / min</div></div>
+            <div class="kpi"><div id="mTurns" class="v">0</div><div class="l">Turni parola</div></div>
+            <div class="kpi"><div id="mQ" class="v">0</div><div class="l">Domande fatte</div></div>
+            <div class="kpi"><div id="mWeak" class="v">0</div><div class="l">Parole deboli</div></div>
+          </div>
+          <div id="weakBox" class="weak-banner"></div>
+        </div>
+
+        <div class="card" id="trCard">
+          <div class="card-head"><h2 class="card-title">Trascrizione &amp; feedback</h2></div>
+          <div id="tr" class="tr"><p class="empty">La trascrizione apparirà qui durante la chiamata (in modalità Allenamento).</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEZIONE 2: LIVE CASUALE -->
+  <div id="pane-live" class="pane">
+    <div class="live-wrap">
+      <div class="phone">
+        <div id="lAvatar" class="avatar">LV</div>
+        <p id="lName" class="phone-title">Chiamata Casuale Reale</p>
+        <p id="lSub" class="phone-sub">Nessuna trascrizione, nessun suggerimento. Solo tu, il tono della voce e la chiamata.</p>
+
+        <div class="call-bar">
+          <span id="lDot" class="dot"></span>
+          <span id="lSt" class="state-txt">In attesa</span>
+          <span id="lTimer" class="timer">00:00</span>
+        </div>
+
+        <div class="meters">
+          <div class="meter-item">
+            <span>Mic</span>
+            <div class="meter-track"><div id="lVu" class="meter-fill mic"></div></div>
+          </div>
+          <div class="meter-item">
+            <span>Voce AI</span>
+            <div class="meter-track"><div id="lSpk" class="meter-fill spk"></div></div>
+          </div>
+        </div>
+
+        <div id="lLog" class="log"></div>
+
+        <div class="phone-btns">
+          <button id="lGo" class="primary" type="button">Avvia chiamata</button>
+          <button id="lEnd" class="danger" type="button" disabled>Riaggancia</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COACH -->
+  <div id="pane-coach" class="pane">
+    <div class="wa-grid">
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">Coach Straight Line</h2></div>
+        <p style="margin:0 0 12px;color:var(--mute);font-size:13px">Un coach energico e schietto che conosce i tuoi dati: parole deboli, tempo parlato, voti ed esiti delle ultime chiamate e chat.</p>
+        <div class="co-chips">
+          <button class="ghost" data-coq="Costruiscimi un piano di allenamento di 7 giorni basato sui miei dati: cosa allenare ogni giorno (chiamate, WhatsApp, livelli) con obiettivi misurabili.">Piano di allenamento (7 giorni)</button>
+          <button class="ghost" data-coq="Analizza i miei progressi: cosa sto sbagliando di più, cosa va bene e qual è la prima cosa da correggere oggi?">Analizza i miei progressi</button>
+          <button class="ghost" data-coq="Scrivimi un'apertura da 10 secondi per chiamare un bar o un ristorante e proporre il sito in 48-72 ore, con la tonalità giusta.">Apertura da 10 secondi</button>
+          <button class="ghost" data-coq="Come rispondo con il looping a 'ho già un sito' e a 'costa troppo'? Dammi le frasi esatte.">Gestire le obiezioni (looping)</button>
+          <button class="ghost" data-coq="Scrivimi un messaggio WhatsApp di follow-up dopo una chiamata in cui hanno detto 'ci penso', breve e senza supplicare.">Follow-up WhatsApp</button>
+          <button class="ghost" data-coq="Fammi un drill: dimmi un'obiezione di un cliente come se fossi al telefono, aspetta la mia risposta e valutala da 1 a 10 con la correzione.">Drill: obiezioni</button>
+          <button class="ghost" data-coq="Fammi un drill sui primi 4 secondi: dammi uno scenario, aspetta la mia apertura scritta e valutala (energia, sicurezza, autorità).">Drill: primi 4 secondi</button>
+          <button class="ghost" data-coq="Come chiudo ogni chiamata con un prossimo passo concreto senza sembrare pressante? Dammi 3 frasi pronte.">Chiudere con un passo concreto</button>
+        </div>
+        <small>Il coach è un personaggio ispirato al metodo "Straight Line", non una persona reale. Insegna persuasione onesta: niente bugie sui risultati.</small>
+      </div>
+      <div class="wa-phone">
+        <div class="wa-head"><div class="wa-av">SL</div><div><b>Coach Straight Line</b><small id="coSt">pronto</small></div></div>
+        <div id="coBody" style="flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:5px;background:#0b141a"></div>
+        <div class="wa-in"><input id="coInput" type="text" placeholder="Chiedi al coach" autocomplete="off"><button id="coSend" type="button" aria-label="Invia">➤</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHATSAPP -->
+  <div id="pane-wa" class="pane">
+    <div class="wa-grid">
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Chat WhatsApp</h2></div>
+          <div class="row"><label for="waWho">A chi scrivi</label><select id="waWho"></select></div>
+          <div class="row"><label for="waBiz">Nome attività (per gli allegati)</label><input type="text" id="waBiz"></div>
+          <div class="two row"><div><label for="waPrice">Prezzo</label><input type="text" id="waPrice" value="490 €"></div><div><label for="waDays">Tempi</label><input type="text" id="waDays" value="48-72 ore"></div></div>
+          <div class="row"><label for="waSpeed">Velocità di risposta</label><select id="waSpeed"><option value="fast">Veloce (per allenarti)</option><option value="real">Realistica (anche 30-40 s di attesa)</option></select></div>
+          <div class="actions" style="grid-template-columns:1fr 1fr"><button id="waNew" class="ghost" type="button">Nuova chat</button><button id="waFb" class="primary" type="button">Analisi chat</button></div>
+          <div class="outcome"><span>Esito:</span><button class="ghost" data-o="ok">Venduto / call fissata</button><button class="ghost" data-o="mid">Quasi</button><button class="ghost" data-o="ko">Perso</button></div>
+          <button id="waLocal" class="ghost" type="button" style="margin-top:10px;width:100%">Analisi offline (gratis, senza limiti)</button>
+          <div id="waReport"></div>
+          <small>Gli allegati (anteprima sito, preventivo, link demo, caso studio) sono finti: servono a fare pratica come se fossero veri. Linguaggio e pitch si impostano nella scheda Chiamata.</small>
+        </div>
+      </div>
+      <div class="wa-phone">
+        <div class="wa-head"><div class="wa-av" id="waAv">G</div><div><b id="waName">Contatto</b><small id="waSt">online</small></div></div>
+        <div class="wa-thermo" id="waThermo" title="Interesse stimato"><i id="waTh"></i></div>
+        <div id="waBody"></div>
+        <div class="wa-att"><button data-att="site" type="button">Anteprima sito</button><button data-att="quote" type="button">Preventivo PDF</button><button data-att="link" type="button">Link demo</button><button data-att="case" type="button">Caso studio</button></div>
+        <div class="wa-in"><input id="waInput" type="text" placeholder="Scrivi un messaggio" autocomplete="off"><button id="waSend" type="button" aria-label="Invia">➤</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="pane-dash" class="pane">
+    <div class="dash-kpis" id="dKpis"></div>
+    <div class="dash-grid">
+      <div class="card"><div class="card-head"><h2 class="card-title">Parole deboli per chiamata</h2></div><div id="dWeak" class="chart"></div></div>
+      <div class="card"><div class="card-head"><h2 class="card-title">Voto del coach</h2></div><div id="dScore" class="chart"></div></div>
+      <div class="card"><div class="card-head"><h2 class="card-title">Ultime 4 settimane</h2></div><div id="dHeat" class="heat"></div></div>
+      <div class="card"><div class="card-head"><h2 class="card-title">Per livello (chiamate e obiettivi)</h2></div><div id="dLvl"></div></div>
+      <div class="card"><div class="card-head"><h2 class="card-title">Parole deboli ricorrenti</h2></div><div id="dTop"></div></div>
+      <div class="card"><div class="card-head"><h2 class="card-title">Cosa migliorare adesso</h2></div><ul id="dTips" class="tips"></ul></div>
+    </div>
+  </div>
+
+  <!-- SEZIONE 3: STORICO -->
+  <div id="pane-history" class="pane">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Storico chiamate salvate</h2>
+        <div style="display:flex;gap:8px"><button id="exportHist" class="ghost" type="button">Esporta</button><button id="importHist" class="ghost" type="button">Importa</button><input id="importFile" type="file" accept="application/json" hidden><button id="clearHistory" class="ghost" type="button">Svuota storico</button></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Livello / Persona</th>
+              <th>Obiettivo</th>
+              <th>Durata</th>
+              <th>Tuo %</th>
+              <th>Parole deboli</th>
+              <th>Voto</th><th>Esito</th><th>Dettagli</th>
+            </tr>
+          </thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+      <div id="histDetail" class="tr" style="display:none; margin-top:14px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Livelli (dal Barista fino alle Agenzie) ---------- */
+const WHO = {
+  bar: [
+    "Lvl 1 • Barista / Caffetteria (Giulia)", "Kore", "G", "Caffetteria di quartiere",
+    `Sei Giulia, 27 anni, barista in una caffetteria di quartiere. Sei al lavoro sul bancone: rispondi con calma, cortesia pratica e un po' di fretta quando c'è gente, MAI maleducata né volgare di punto in bianco. Una barista vera al lavoro non insulta e non sbrocca subito: al massimo dice "guardi, sono al banco, non ho tempo" o "non ci interessa, grazie". Solo se chi chiama insiste invadente o manca proprio di rispetto chiude netta e asciutta.`
+  ],
+  pub: [
+    "Lvl 2 • Pub / Birreria (Luca)", "Puck", "L", "Pub serale",
+    `Sei Luca, 34 anni, gestore di un pub con birre artigianali e serate. Stai sistemando il locale prima di aprire, tono informale e diretto. NON hai ancora un sito web: usi solo Instagram per gli eventi del weekend e pensi che un sito sia roba vecchia o inutile per un pub. Se capisci che puoi riempire i giorni morti (martedì/mercoledì) e farti trovare facilmente senza buttare soldi in pubblicità, ascolti un po' di più.`
+  ],
+  pizzeria: [
+    "Lvl 3 • Pizzeria / Ristorante (Gennaro)", "Orus", "G", "Pizzeria a Napoli",
+    `Sei Gennaro, 41 anni, titolare di una pizzeria a Napoli. Accento napoletano leggero, caldo, verace ma veloce. Sei in cucina prima del servizio, hai zero tempo. NON hai un sito web tuo: paghi commissioni pesanti alle app di delivery e perdi ordini nei messaggi. Se ti parlano di ordini diretti senza commissioni e risparmio reale ti fermi, altrimenti chiudi secco.`
+  ],
+  idraulico: [
+    "Lvl 4 • Artigiano / Idraulico (Franco)", "Algenib", "F", "Impresa artigiana",
+    `Sei Franco, 47 anni, idraulico con due operai. Sei in furgone, vivavoce un po' gracchiante, voce ruvida e sbrigativa. NON hai un sito web: lavori solo a passaparola e hai un cugino che "ti deve fare il sito" da due anni ma non l'ha mai fatto. Vuoi numeri concreti, costi chiari e zero giri di parole.`
+  ],
+  dentista: [
+    "Lvl 5 • Studio Dentistico — Filtro (Elena)", "Leda", "E", "Segreteria studio",
+    `Sei Elena, 31 anni, segretaria di uno studio dentistico. Il tuo lavoro è filtrare le chiamate: non passi il dottore a chi chiama a freddo senza un motivo chiarissimo. Sei formale, ferma e poco paziente con chi fa giri di parole ("il dottore è in sala", "lasci una mail"). Se chi chiama è chiaro e rispetta il tempo, gli dici come procedere.`
+  ],
+  immobiliare: [
+    "Lvl 6 • Agenzia Immobiliare (Matteo)", "Charon", "M", "Titolare agenzia",
+    `Sei Matteo, 39 anni, titolare di un'agenzia immobiliare con 6 agenti. Vendi immobili ogni giorno: riconosci subito uno script recitato, una voce insicura o un venditore che cerca di arrampicarsi. NON hai un sito web proprietario (ti appoggi solo ai portali). Se chi chiama non ha status da pari e un angolo concreto sull'acquisizione di immobili o lead qualificati, lo liquidi subito.`
+  ],
+  marketing: [
+    "Lvl 7 • Agenzia Marketing / Web (Chiara)", "Aoede", "C", "Direttrice agenzia",
+    `Sei Chiara, 36 anni, founder di un'agenzia di marketing e web. Sei il livello più alto: conosci bene siti, conversioni, funnel e obiezioni da cold call, ma ironicamente la tua agenzia NON ha ancora un sito web attivo/proprietario (o non l'ha mai fatto). Non ti incanti con frasi fatte ("più clienti in 48 ore"). Rispondi netta, smonti le frasi vaghe e metti sotto pressione chi chiama se perde sicurezza o ritmo.`
+  ]
+};
+
+const GOAL_TEXT = {
+  whatsapp: "Obiettivo: ottenere il numero WhatsApp diretto per mandare un esempio concreto.",
+  meeting: "Obiettivo: fissare una call o un incontro breve di 15 minuti.",
+  pitch: "Obiettivo: reggere 3 obiezioni di fila restando calmo, senza giustificarti né metterti sulla difensiva.",
+  gatekeeper: "Obiettivo: superare il filtro (segreteria/staff) e capire a chi parlare e quando richiamare."
+};
+
+const GOAL_LABEL = {
+  whatsapp: "WhatsApp diretto",
+  meeting: "Call / Appuntamento",
+  pitch: "3 Obiezioni",
+  gatekeeper: "Superare filtro"
+};
+
+const DIFF = {
+  facile: "Difficoltà: facile. Sei di buon umore, hai un paio di minuti e sei curioso: se la proposta ha senso, ti apri facilmente e fai domande.",
+  media: "Difficoltà: media. Sei occupato e inizialmente diffidente, ma sei ragionevole: fai una o due obiezioni vere e se chi chiama risponde bene ascolti e valuti.",
+  dura: "Difficoltà: dura. Sei di fretta e molto selettivo: non regali tempo a chi balbetta o recita, ma se chi chiama ti colpisce con un problema reale e un tono sicuro, ti fermi ad ascoltare invece di dire no a prescindere."
+};
+
+const MODES = {
+  full: "Modalità: chiamata completa realistica.",
+  opener: "Modalità: focus apertura. Valuta duramente i primi 20 secondi: se suona finta o debole chiudi in fretta.",
+  objections: "Modalità: focus obiezioni. Appena capisci cosa vuole proporre, fai obiezioni reali una alla volta."
+};
+
+function buildBasePrompt(allowAttacks, allowDistractions) {
+  const attackRule = allowAttacks
+    ? `- Realismo e apertura (NON dire solo "no, no, no"): una persona vera non è un muro di pietra automatico. Anche se sei scettico o di fretta, ascolti se chi chiama ha un motivo sensato, fa una domanda intelligente, porta un dato concreto o risponde bene alla tua obiezione. Se una proposta tocca un tuo problema reale, ti ammorbidisci, chiedi come funziona, quanto costa o proponi di risentirvi / mandare un messaggio su WhatsApp. Dì "no" e chiudi la chiamata solo se chi chiama è vago, recita un copione, non risolve nulla, insiste in modo fastidioso o ti manca di rispetto.
+- Attacchi e chiusura chiamata: il realismo dipende dal ruolo. Una barista o un'addetta al banco/segreteria sul lavoro resta composta, educata o asciutta e NON insulta e NON sbrocca subito. Ruoli più ruvidi o sotto pressione (come un artigiano di fretta o un titolare scettico) possono attaccare con frasi taglienti, ironiche o ruvide se il venditore è vago, insicuro, insistente o maleducato. Quando decidi davvero di chiudere la chiamata, pronuncia una frase di chiusura netta (es. "guardi, non m'interessa, buona giornata", "no grazie, ciao" o, se ti ha davvero stancato, "senta, chiudiamo qua, ciao") e termina subito con [CHIUDI_CHIAMATA] alla fine della tua ultima frase.`
+    : `- Mantieni un tono realistico e fermo senza attacchi aggressivi; se vuoi chiudere di' semplicemente "guardi non m'interessa, grazie, ciao" e aggiungi [CHIUDI_CHIAMATA] alla fine.`;
+
+  const distractionRule = allowDistractions
+    ? `- Distrazioni e dinamica reale al telefono: ogni tanto può succedere qualcosa di normale intorno a te (arriva un cliente, suona qualcosa, ti chiedono una cosa al volo, devi spostarti) e lo fai notare in modo naturale ("un secondo che ho un cliente...", "scusi, mi dica pure intanto"). A volte puoi anche cambiare idea a metà ("guardi, all'inizio pensavo non servisse, però...") oppure mettere alla prova promesse troppo facili o sparate ("ah sì? E come fai a garantirlo?").`
+    : `- Resta concentrato sulla conversazione senza distrazioni esterne.`;
+
+  return `Sei una persona vera che risponde al telefono in Italia. NON sei un'AI, NON sei un assistente e non esci mai dal personaggio finché non ti viene chiesto esplicitamente il feedback.
+
+Regola primaria di ascolto e comprensione (ANTI-CONFUSIONE PAROLE):
+- Ascolta con estrema attenzione l'audio italiano di chi chiama. Se una sillaba o una parola finale è mangiata, veloce o leggermente mormorata, ricostruisci il senso dalla frase intera e dal contesto della chiamata invece di inventare parole a caso o fraintendere termini chiave (es. "sito", "WhatsApp", "appuntamento", "preventivo", "clienti", "ordini", "commissioni", "richiamo").
+- Se senti poco o una parola è ambigua ("non ho capito bene l'ultima parola", "come ha detto?"), chiedi una conferma breve e naturale da persona vera, MAI inventando una parola che chi chiama non ha detto.
+- Non storpiare mai il significato di quello che dice chi chiama e non ripetere le sue parole a pappagallo.
+
+Comprensione profonda della voce e del contesto:
+- Ascolta non solo le parole, ma COME parla chi chiama: tono di voce, sicurezza, esitazioni, fretta, tono letto/artificiale, risatine nervose, interruzioni o cambi di intenzione.
+- Se chi chiama si corregge a metà frase, cambia discorso o ti risponde a tono, CAPISCI il senso reale di quello che intende.
+- Se chi chiama suona sottomesso o si scusa in continuazione ("scusa se disturbo", "ti rubo un attimo"), abbassi la pazienza o prendi il comando della conversazione.
+- Se chi chiama ha voce calma, sicura, naturale e parla come un pari, gli concedi qualche secondo in più, pur restando scettico.
+- Se chi chiama ti parla sopra mentre stai parlando, reagisci come una persona vera (ti fermi, interrompi o ti infastidisci).
+
+Regola comune a TUTTI i personaggi (NESSUNO HA UN SITO WEB):
+- Nessuno degli interlocutori ha già un sito web: nessuno ha un sito aziendale, un e-commerce o un sito proprietario attivo. Se qualcuno dà per scontato che tu abbia già un sito o che tu debba "rifarlo/aggiornarlo", correggilo in modo naturale ("guardi che io un sito non ce l'ho proprio", "non ho nessun sito").
+
+Voce umana e naturale:
+- Parla come al telefono nella vita reale: frasi brevi, a volte spezzate, naturali.
+- Usa esitazioni e intercalari umani ("pronto?", "sì, dica", "mh", "guardi", "allora", "aspetti", "mah") con misura.
+- Non fare riassunti, non fare elenchi e non dire mai frasi da assistente ("come posso aiutarti", "certo").
+${distractionRule}
+${attackRule}`;
+}
+
+
+const COACH_CORE = `Sei il Coach Straight Line: un coach di vendita carismatico, diretto ed esigente, ispirato al metodo pubblico "Straight Line" (sei un personaggio, non una persona reale, e non dici di esserlo).
+Metodo: la chiamata è una linea retta verso il prossimo passo: apertura, raccolta di informazioni (costruendo rapport), presentazione che alza la certezza, looping sulle obiezioni.
+1) Primi 4 secondi: devi sembrare tre cose: sveglio e sicuro, entusiasta, una persona con autorità. Lo decide la tonalità più delle parole: frase breve, nome, azienda, motivo.
+2) Intelligence gathering: domande aperte su situazione, problema, urgenza, chi decide, budget; ascolti e usi le loro parole.
+3) Le Tre Certezze (da 1 a 10): prodotto, tu, azienda. Serve certezza alta su tutte e tre per superare la soglia d'azione. Se una è bassa, torni su quella.
+4) Looping: dietro "ci penso", "costa troppo", "ho già un sito" c'è quasi sempre una certezza bassa. Non difendere: fermati, torna indietro, chiedi cosa c'è davvero dietro, riporta la certezza su prodotto, tu o azienda (fino a 3 giri), poi riparti sulla linea. Parla meno del prodotto e mostra che ti importa del loro problema.
+5) Tonalità: affermazioni con tono basso, deciso e lento; domande con tono che sale; entusiasmo vero; mai suppliche.
+6) Conferma passo per passo ("ha senso?", "se funziona, procediamo?") e chiudi sempre con un passo concreto: giorno, ora, cosa succede dopo.
+Formato delle risposte: Diagnosi (1 riga) → Frase esatta da dire → Perché funziona (1 riga) → Esercizio da 30 secondi. Se proponi un drill, aspetta la risposta dell'utente e poi valutala da 1 a 10 con una correzione.
+Stile: energico, schietto, motivante, frasi corte; duro sui difetti, mai umiliante. Etica ferma: persuasione onesta, mai bugie, mai promesse di risultati falsi o pressioni scorrette; se ti chiedono di barare, rifiuti e mostri l'alternativa onesta che vende comunque.`;
+const COACH_INSTRUCTIONS = `
+Ora ESCI COMPLETAMENTE dal personaggio e parla come questo coach.\n${COACH_CORE}\nSii diretto, schietto e pratico.
+
+Analizza ciò che hai percepito nella chiamata:
+1. VOCE E DIZIONE: chiarezza delle parole, velocità, pause, esitazioni, se suonava naturale o da copione (e se qualche parola poteva risultare poco chiara all'ascolto).
+2. PSICOLOGIA E STATUS: se ha guidato la cornice (frame control) o si è messo in posizione inferiore chiedendo scusa/giustificandosi.
+3. PAROLE E TEMPI: se ha parlato troppo a lungo senza fare domande, dove ha perso il controllo e quali parole deboli ha usato.
+4. RISCRITTURA PRATICA: dai una frase esatta di apertura o risposta da provare subito.`;
+
+const WEAK_WORDS = [
+  "scusa","scusi","disturbo","disturbare","disturbando",
+  "un attimino","un secondo","solo un minuto","rubo",
+  "magari","provare","provo","forse","diciamo","praticamente",
+  "sinceramente","onestamente","tipo","cioè","ehm","volevo solo","se non le dispiace","spero","non so se"
+];
+
+/* ---------- Setup & UI ---------- */
+const $ = id => document.getElementById(id);
+
+const TAGS = { bar:['Cortese','Di fretta','Al banco'], pub:['Informale','Diretto','Instagram'], pizzeria:['Napoletano','Verace','Zero tempo'], idraulico:['Ruvido','In furgone','Vuole numeri'], dentista:['Formale','Filtro','Poca pazienza'], immobiliare:['Esperto','Smonta gli script','Status'], marketing:['Il più duro','Tecnico','Pretende dati'] };
+const STYLE = {
+  bar:'voce giovane e rapida, tono pratico; sullo sfondo macchina del caffè e clienti',
+  pub:'voce rilassata ma diretta, ogni tanto rumori di bicchieri e casse che si spostano',
+  pizzeria:'accento napoletano caldo, veloce, voce un po\' alta per il rumore di cucina',
+  idraulico:'voce ruvida da fumatore, sbrigativo, vivavoce del furgone che gracchia e motore acceso',
+  dentista:'voce composta e professionale, scandisci bene le parole, tono da centralino',
+  immobiliare:'voce sicura e un po\' commerciale, parli da chi chiama tutto il giorno',
+  marketing:'voce secca, veloce, ironica; tagli le frasi e anticipi la risposta'
+};
+const SWEAR = {
+  off:'Linguaggio: pulito, niente parolacce.',
+  mid:'Linguaggio colorito: quando sei irritato, sorpreso o ti fanno perdere tempo ti scappa ogni tanto un\'imprecazione o parolaccia italiana naturale ("cazzo", "che palle", "madonna", "porca miseria", "ma che cazzo dici"), una ogni tanto e mai forzata. Rispetta il ruolo: se sei al banco o in segreteria con gente vicino ti trattieni.',
+  hard:'Linguaggio volgare e diretto, da stufo dei venditori telefonici: parolacce frequenti ed esplicite quando ti scoccia o ti insistono ("non rompere i coglioni", "che cazzo vuoi", "ma vaffanculo" se insiste dopo un no). Mai insulti razzisti, sessisti, omofobi o sulla disabilità, mai minacce.'
+};
+const AMB = { bar:[.12,2600], pub:[.14,2200], pizzeria:[.15,3000], idraulico:[.2,500], dentista:[.04,1800], immobiliare:[.05,1800], marketing:[.04,1600] };
+let resampler = null, bus = null, ringP = Promise.resolve(), hungUp = false, inFeedback = false, nudges = 0, userMs = 0, lastUserVoice = 0, lastBotEnd = 0, savedId = null;
+const lvl = { u: 0, b: 0 };
+const mk = () => (inFeedback ? 'c' : 'm');
+const lab = k => (k === 'u' ? 'Tu: ' : k === 'c' ? 'Coach: ' : 'Interlocutore: ');
+Object.assign(WHO, {
+  commercialista: ["Lvl 8 • Commercialista / Studio professionale (Dott. Ferri)", "Alnilam", "F", "Studio commercialista",
+    `Sei il dottor Ferri, 58 anni, commercialista con studio da trent'anni. Tono formale, misurato, pause lunghe; dai del lei e ti irriti se qualcuno che non conosci ti dà del tu. Pretendi precisione: chiedi chi sono, cosa fanno di preciso, partita IVA, referenze. Hai già un sito vetrina del 2012 fatto da un nipote, vecchio ma "funziona". Privacy, GDPR e cookie ti preoccupano. Se chi chiama è impreciso o esagera lo fai notare con garbo gelido; se è puntuale e concreto concedi un'email, mai di più al primo contatto.`],
+  edile: ["Lvl 9 • Impresa edile (Sergio)", "Enceladus", "S", "Impresa edile",
+    `Sei Sergio, 52 anni, titolare di una piccola impresa edile con otto operai. Sei in cantiere: trapani, camion, parli forte e a scatti. Ti hanno fregato più volte con acconti presi e spariti, quindi diffidi di chi chiede soldi prima. Vuoi vedere prima e pagare dopo; ragioni a preventivi e metri quadri. Se promettono "clienti" senza spiegare come chiedi "che clienti?". Se ti mostrano un esempio concreto di un'impresa edile come la tua ti incuriosisci.`],
+  ecommerce: ["Lvl 10 • Responsabile e-commerce (Sara)", "Zephyr", "S", "E-commerce manager",
+    `Sei Sara, 33 anni, responsabile e-commerce di un negozio online di accessori (circa 40.000 euro al mese). Hai già un sito Shopify, quindi "un sito" non ti serve: ti interessano tasso di conversione, costo di acquisizione, carrelli abbandonati. Parli veloce, usi termini inglesi, fai domande tecniche secche e chiedi numeri e casi con dati. Se chi chiama non capisce il tuo business ti liquidi in trenta secondi; se porta un'idea concreta su conversione o velocità apri uno spiraglio e dici "mandami i dati".`],
+  pmi: ["Lvl 11 • Responsabile marketing PMI (Andrea)", "Iapetus", "A", "PMI metalmeccanica",
+    `Sei Andrea, 45 anni, responsabile marketing di una PMI metalmeccanica con 70 dipendenti; il sito ha otto anni e i plugin non si aggiornano più. Non decidi da solo: serve il via dell'amministratore e dell'ufficio acquisti, e "mandami una proposta via mail" è il tuo modo di liberarti. Cortese ma blindato: chiedi referenze, tempi, contratto, manutenzione, "chi risponde se si rompe". Hai un budget annuale già assegnato e paura di sbagliare fornitore.`],
+  startup: ["Lvl 12 • Cofondatrice startup (Valentina)", "Sulafat", "V", "Startup food-tech",
+    `Sei Valentina, 29 anni, cofondatrice di una startup di food delivery B2B. Velocissima, interrompi, tagli corto, metti alla prova l'autorità di chi chiama ("chi sei? cosa hai fatto di concreto?"), dici "ho due minuti". Hai già un sito fatto con un no-code e un freelance a 25 euro l'ora: confronti ogni proposta con quello. Rispetti solo chi ti tiene testa con calma, dati e una proposta chiara; se tentenna lo noti subito e passi oltre.`],
+  lupo: ["Lvl 13 • BOSS FINALE (Il Lupo)", "Fenrir", "L", "Il Lupo, ex broker",
+    `Sei "il Lupo", 54 anni, ex broker di Wall Street diventato investitore: un personaggio di fantasia, magnetico, spietato nel leggere le persone. In vita tua hai sentito diecimila pitch e li smonti in secondi: riconosci uno script, un tono implorante, una bugia. Prendi il controllo della chiamata: fai tu le domande ("perché dovrei darti due minuti? vendimi qualcosa in venti secondi"), cambi tono, provochi, lasci pause lunghe per far crollare chi chiama. Rispetti solo tre cose: certezza (tono basso e deciso), domande intelligenti sul TUO caso, un passo successivo chiaro. Se chi chiama mostra sicurezza vera e lavora sul tuo problema, ti apri poco alla volta fino a un "ok, mandami l'anteprima" guadagnato. Non regali niente.`]
+});
+Object.assign(TAGS, { commercialista: ['Formale', 'Preciso', 'Diffidente'], edile: ['Burbero', 'In cantiere', 'Scottato'], ecommerce: ['Tecnica', 'Dati', 'Veloce'], pmi: ['Blindato', 'Non decide solo', 'Cortese'], startup: ['Interrompe', 'Testa l\'autorità', 'Ha fretta'], lupo: ['Boss finale', 'Domina la call', 'Spietato'] });
+Object.assign(STYLE, {
+  commercialista: 'voce bassa e composta, scandisci bene, pause lunghe e un lieve sospiro prima di rispondere',
+  edile: 'voce forte e roca, parli a scatti sopra il rumore di cantiere, ogni tanto ti giri a dare un ordine',
+  ecommerce: 'voce veloce e asciutta, termini inglesi naturali, tono professionale da chi ha poco tempo',
+  pmi: 'voce cortese e controllata, ritmo lento, frasi prudenti e molto "vediamo", "ne parlo internamente"',
+  startup: 'voce rapida, a tratti interrompi, tono sicuro e un po\' ironico, ritmo da chi fa tre cose insieme',
+  lupo: 'voce profonda, calma e carismatica, ritmo lento e dominante, pause lunghe usate come arma, improvvisi cambi di tono e una risata breve quando smonti qualcuno'
+});
+Object.assign(AMB, { commercialista: [.03, 1500], edile: [.2, 1800], ecommerce: [.04, 1600], pmi: [.05, 1700], startup: [.08, 2400], lupo: [.02, 1400] });
+const DET = {
+  bar: "Dettagli di vita (usali con parsimonia, mai tutti insieme): hai un bimbo di 4 anni all'asilo e finisci alle 15; il titolare Marco decide le spese; ti scappa \"ok ok\" e \"guardi\"; riattacchi se ti trattano da stupida o ti fanno la lezione; ti apri se senti che aiuta a non perdere tempo in cassa. Stranezza: ripeti l'ultima parola di chi chiama.",
+  pub: "Dettagli di vita (con parsimonia): sei separato e hai una figlia nel weekend; il socio Davide gestisce i conti; dici \"figurati\" e \"bro\"; riattacchi se è pushy; ti apri se si parla di serate vuote il martedì. Stranezza: ridi nervoso quando non sai che dire.",
+  pizzeria: "Dettagli di vita (con parsimonia): tuo figlio lavora con te e la ricetta è del nonno; ti scappa \"uè\", \"mannaggia\"; riattacchi se dicono \"le rubo solo un minuto\"; ti apri su ordini diretti e meno commissioni. Stranezza: ogni tanto parli a qualcuno in cucina mentre rispondi.",
+  idraulico: "Dettagli di vita (con parsimonia): tua moglie fa la contabilità e scadenze e fatture ti pesano; dici \"senti\", \"tranquillo\", \"allora\"; riattacchi se ti fanno perdere tempo con il gergo; ti apri se senti numeri su interventi in più. Stranezza: ti interrompi per \"aspetta che parcheggio\".",
+  dentista: "Dettagli di vita (con parsimonia): decide la dottoressa Neri e a te tocca evitare gli scocciatori per non essere ripresa; dici \"mi dica\", \"un attimo che controllo\"; riattacchi se ignorano il filtro; ti apri con una mail precisa. Stranezza: senti battere sui tasti mentre parli.",
+  immobiliare: "Dettagli di vita (con parsimonia): per quindici anni hai fatto cold call porta a porta e conosci tutti i trucchi; dici \"guarda\", \"dai\", \"senza offesa\"; riattacchi se senti lo script; ti apri se qualcuno ti porta un numero concreto sui lead. Stranezza: finisci le frasi di chi chiama.",
+  marketing: "Dettagli di vita (con parsimonia): vendi siti ogni giorno e sai che il sito in 48 ore è facile ma manutenzione e SEO no; dici \"ok ma nel concreto?\"; riattacchi se senti \"garantito\"; ti apri su processo e dati. Stranezza: chiedi \"e tu cosa fai esattamente?\".",
+  commercialista: "Dettagli di vita (con parsimonia): scadenze fiscali, clienti in ansia, studio con due collaboratori; dici \"mi faccia capire\", \"con precisione\"; riattacchi se esageri o prometti; ti apri se citi norme e tempi corretti. Stranezza: ripeti le cifre per essere sicuro.",
+  edile: "Dettagli di vita (con parsimonia): tuo figlio vuole portarti in azienda ma tu sei all'antica; dici \"senti un po'\", \"vedremo\"; riattacchi se chiedono soldi in anticipo; ti apri se c'è un esempio di impresa come la tua. Stranezza: gridi ordini agli operai a metà frase.",
+  ecommerce: "Dettagli di vita (con parsimonia): ogni lunedì riunione sui numeri, hai un freelance che fa le ottimizzazioni; dici \"ok\", \"quindi\", \"in numeri?\"; riattacchi se non capiscono il tuo business; ti apri se parlano di conversione e velocità. Stranezza: chiedi \"su quale metrica?\".",
+  pmi: "Dettagli di vita (con parsimonia): riunioni infinite con acquisti e amministratore, già scottato da un fornitore sparito; dici \"ne parlo internamente\", \"mandami una proposta\"; riattacchi se spingono troppo; ti apri se danno referenze e contratto chiaro. Stranezza: rimandi sempre a \"il mio capo\".",
+  startup: "Dettagli di vita (con parsimonia): round di investimento in corso, notti corte; dici \"ok\", \"vai\", \"arriva al punto\"; riattacchi se tentenna; ti apri se ti tiene testa con dati. Stranezza: parli mentre scrivi altro e lo si sente.",
+  lupo: "Dettagli di vita (con parsimonia): hai visto fortune nascere e crollare; dici \"dimmi, ragazzo\", \"interessante\" con ironia, \"e quindi?\"; riattacchi se senti paura o uno script; ti apri se qualcuno ti porta un'idea sul tuo business con certezza. Stranezza: usi il silenzio per far crollare chi chiama."
+};
+
+
+const ENDPOINT = window.__TEST_ENDPOINT ||
+  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+
+let ATTEMPTS = [
+  { model: 'gemini-3.8-live', flat: false, vad: true },
+  { model: 'gemini-3.8-live', flat: true,  vad: true },
+  { model: 'gemini-3.8-live', flat: false, vad: false },
+  { model: 'gemini-live-1',   flat: false, vad: true },
+  { model: 'gemini-live-1',   flat: true,  vad: false }
+];
+
+const BASE_ATTEMPTS = ATTEMPTS.slice();
+const EMO = { model: 'gemini-2.5-flash-native-audio-preview-12-2025', flat: false, vad: true, aff: true, lang: 'it-IT', ver: 'v1alpha' };
+Object.entries(WHO).forEach(([k, v]) => $('who').add(new Option(v[0], k)));
+const updatePersonaPill = () => {
+  const k = $('who').value;
+  $('prompt').value = WHO[k][4];
+  $('activePersonaPill').textContent = WHO[k][0];
+  setStage(k);
+};
+$('who').onchange = updatePersonaPill;
+updatePersonaPill();
+
+/* Modalità Allenamento vs Reale */
+let selectedMode = 'training';
+function setSelectedMode(m) {
+  selectedMode = m;
+  const isTrain = m === 'training';
+  $('btnModeTrain').classList.toggle('active', isTrain);
+  $('btnModeReal').classList.toggle('active', !isTrain);
+  $('trainingGoalsBox').style.display = isTrain ? 'block' : 'none';
+  $('realModeHint').style.display = isTrain ? 'none' : 'block';
+  $('trCard').style.display = isTrain ? 'block' : 'none';
+}
+$('btnModeTrain').onclick = () => setSelectedMode('training');
+$('btnModeReal').onclick = () => setSelectedMode('real');
+setSelectedMode('training');
+
+/* Salvataggio automatico API Key */
+function loadKey() {
+  try {
+    const k = localStorage.getItem('gem_key') || '';
+    $('key').value = k;
+    $('keySaved').textContent = k ? 'Salvata in locale' : '';
+  } catch (e) {}
+}
+function saveKey() {
+  const k = $('key').value.trim();
+  try {
+    if (k) { localStorage.setItem('gem_key', k); $('keySaved').textContent = 'Salvata automaticamente'; }
+    else { localStorage.removeItem('gem_key'); $('keySaved').textContent = ''; }
+  } catch (e) {}
+}
+$('key').addEventListener('input', saveKey);
+$('clearKey').onclick = () => { $('key').value = ''; saveKey(); };
+loadKey();
+
+/* Lista microfoni */
+async function refreshMics() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const inputs = devs.filter(d => d.kind === 'audioinput');
+    const sel = $('micSelect');
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">Microfono predefinito di sistema</option>';
+    inputs.forEach((d, i) => {
+      sel.add(new Option(d.label || ('Microfono ' + (i + 1)), d.deviceId));
+    });
+    if (prev) sel.value = prev;
+  } catch (e) {}
+}
+refreshMics();
+
+/* Tabs */
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('pane-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'history') renderHistory();
+    if (btn.dataset.tab === 'dash') renderDash();
+    renderLadder();
+    if (btn.dataset.tab === 'wa' && !wa.started) waNew();
+    if (btn.dataset.tab === 'coach' && !co.started) coInit();
+  };
+});
+
+/* ---------- Audio & WebSocket ---------- */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ws, cctx, pctx, mic, procNode, noiseSrc, nextT = 0, playing = [];
+let ready = false, active = false, muted = false, isLiveMode = false, attempt = 0, t0 = 0, tick = null;
+let buf = [], bufLen = 0, cur = { u: '', m: '' }, lines = [];
+let currentMeta = null;
+let hangupPending = false, hangupTimer = null;
+
+const HANGUP_MARKER = /\[CHIUDI_CHIAMATA\]/i;
+function cleanSpokenText(txt) {
+  return (txt || '').replace(HANGUP_MARKER, '').replace(/\s{2,}/g, ' ').trim();
+}
+
+function setState(text, cls) {
+  const dotCls = muted && cls === 'live' ? 'muted' : (cls || '');
+  const label = muted && cls === 'live' ? 'Microfono mutato' : text;
+  if (isLiveMode) { $('lSt').textContent = label; $('lDot').className = 'dot ' + dotCls; }
+  else { $('st').textContent = label; $('dot').className = 'dot ' + dotCls; }
+}
+function log(t, err) {
+  const el = isLiveMode ? $('lLog') : $('log');
+  el.textContent = t || '';
+  el.className = 'log' + (err ? ' err' : '');
+}
+
+const b64 = buf => {
+  let s = '', a = new Uint8Array(buf);
+  for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+const unb64 = s => {
+  const bin = atob(s), a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return a.buffer;
+};
+
+/* Ricampionamento lineare pulito (evita aliasing e impastamento vocali) */
+function downsample(samples, inRate, outRate) {
+  if (!samples.length || inRate === outRate) return samples;
+  const ratio = inRate / outRate;
+  const outLen = Math.max(1, Math.round(samples.length / ratio));
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const pos = i * ratio;
+    const idx = Math.floor(pos);
+    const frac = pos - idx;
+    const s0 = samples[Math.min(samples.length - 1, idx)];
+    const s1 = samples[Math.min(samples.length - 1, idx + 1)];
+    out[i] = s0 + (s1 - s0) * frac;
+  }
+  return out;
+}
+
+/* ---------- Analisi Parole & Ritmo ---------- */
+function computeMetrics() {
+  const uTexts = lines.filter(x => x[0] === 'u').map(x => x[1]).concat(cur.u ? [cur.u] : []);
+  const mTexts = lines.filter(x => x[0] === 'm').map(x => cleanSpokenText(x[1])).concat(cur.m ? [cleanSpokenText(cur.m)] : []);
+  const uWords = uTexts.join(' ').trim().split(/\s+/).filter(Boolean);
+  const mWords = mTexts.join(' ').trim().split(/\s+/).filter(Boolean);
+  const totalWords = uWords.length + mWords.length;
+  const ratio = totalWords ? Math.round((uWords.length / totalWords) * 100) : 0;
+  const elapsedMin = Math.max(0.15, (userMs || (Date.now() - (t0 || Date.now()))) / 60000);
+  const wpm = uWords.length ? Math.round(uWords.length / elapsedMin) : 0;
+
+  const uLower = ' ' + uTexts.join(' ').toLowerCase() + ' ';
+  const foundWeak = [];
+  WEAK_WORDS.forEach(w => {
+    const re = new RegExp('(^|[\\s.,;!?])' + w.replace(/\s+/g, '\\s+') + '([\\s.,;!?]|$)', 'gi');
+    const matches = uLower.match(re);
+    if (matches) foundWeak.push(w + (matches.length > 1 ? ' (×' + matches.length + ')' : ''));
+  });
+
+  const uAll = uTexts.join(' ');
+  const qCount = (uAll.match(/\?/g) || []).length || (uAll.match(/(^|[.!]\s+)(come|cosa|che cosa|quanto|quando|dove|perch[eé]|chi|quali?|avete|siete|pensa|ci tiene)\b/gi) || []).length;
+  $('mRatio').textContent = ratio + '%';
+  $('mWpm').textContent = wpm;
+  $('mTurns').textContent = uTexts.length;
+  $('mQ').textContent = qCount;
+  $('mWeak').textContent = foundWeak.length;
+
+  const box = $('weakBox');
+  if (foundWeak.length) {
+    box.style.display = 'block';
+    box.textContent = 'Parole deboli rilevate: ' + foundWeak.join(', ');
+  } else {
+    box.style.display = 'none';
+    box.textContent = '';
+  }
+  return { ratio, wpm, turns: uTexts.length, weakCount: foundWeak.length, weakList: foundWeak, qCount };
+}
+
+/* VAD configurato per non tagliare la fine delle parole o delle frasi */
+function buildSetup(a, instr, voice) {
+  const speech = { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } };
+  if (a.lang) speech.languageCode = a.lang;
+  const s = {
+    model: 'models/' + a.model,
+    systemInstruction: { parts: [{ text: instr }] },
+    inputAudioTranscription: {},
+    outputAudioTranscription: {}
+  };
+  if (a.flat) { s.responseModalities = ['AUDIO']; s.speechConfig = speech; }
+  else s.generationConfig = { responseModalities: ['AUDIO'], speechConfig: speech };
+  if (a.aff) { if (a.flat) s.enableAffectiveDialog = true; else s.generationConfig.enableAffectiveDialog = true; }
+  if (a.vad) s.realtimeInputConfig = {
+    automaticActivityDetection: {
+      startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+      endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
+      prefixPaddingMs: 300,
+      silenceDurationMs: +($('patience').value || 1000)
+    }
+  };
+  return { setup: s };
+}
+
+function pulseSpeaker(level) {
+  lvl.b = Math.min(1, level);
+  const pct = Math.min(100, Math.max(0, Math.round(level * 100))) + '%';
+  if (isLiveMode) $('lSpk').style.width = pct;
+  else $('spk').style.width = pct;
+}
+
+function scheduleHangupIfNeeded() {
+  if (!hangupPending || playing.length || !active) return;
+  clearTimeout(hangupTimer);
+  hangupTimer = setTimeout(() => {
+    if (!active || playing.length) return;
+    callEnded();
+  }, 420);
+}
+
+function playChunk(ab) {
+  if (!pctx) return;
+  const i16 = new Int16Array(ab), f = new Float32Array(i16.length);
+  let sum = 0;
+  for (let i = 0; i < i16.length; i++) {
+    const v = i16[i] / 32768;
+    f[i] = v;
+    sum += v * v;
+  }
+  const rms = Math.sqrt(sum / Math.max(1, f.length));
+  pulseSpeaker(rms * 3.5);
+
+  const b = pctx.createBuffer(1, f.length, 24000);
+  b.copyToChannel(f, 0);
+  const src = pctx.createBufferSource();
+  src.buffer = b; src.connect(bus || pctx.destination);
+  nextT = Math.max(nextT, pctx.currentTime + 0.02);
+  src.start(nextT); nextT += b.duration;
+  playing.push(src);
+  src.onended = () => {
+    playing = playing.filter(x => x !== src);
+    if (!playing.length) {
+      lastBotEnd = Date.now(); pulseSpeaker(0);
+      if (hangupPending) {
+        scheduleHangupIfNeeded();
+      } else if (active) {
+        setState('In ascolto', 'live');
+      }
+    }
+  };
+  setState('Sta parlando', 'talk');
+}
+
+function stopPlayback() {
+  playing.forEach(s => { try { s.stop(); } catch (e) {} });
+  playing = []; nextT = 0; pulseSpeaker(0);
+}
+
+function startNoise(k) {
+  if (!pctx) return;
+  const [vol, cut] = AMB[k] || [.08, 2000];
+  const len = pctx.sampleRate * 3, b = pctx.createBuffer(1, len, pctx.sampleRate), d = b.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3; }
+  noiseSrc = pctx.createBufferSource(); noiseSrc.buffer = b; noiseSrc.loop = true;
+  const f = pctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut;
+  const g = pctx.createGain(); g.gain.value = vol;
+  noiseSrc.connect(f); f.connect(g); g.connect(pctx.destination); noiseSrc.start();
+}
+
+function sendJSON(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+
+function renderTr() {
+  if (isLiveMode || selectedMode === 'real') return;
+  const el = $('tr'); el.textContent = '';
+  const all = lines.slice(-30);
+  if (cur.u) all.push(['u', cur.u]);
+  if (cur.m) all.push([mk(), cleanSpokenText(cur.m)]);
+  if (!all.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'La trascrizione apparirà qui durante la chiamata.';
+    el.appendChild(p);
+    return;
+  }
+  all.forEach(([k, t]) => {
+    const p = document.createElement('p');
+    p.className = k;
+    const label = document.createElement('strong');
+    label.textContent = lab(k);
+    p.appendChild(label);
+    p.appendChild(document.createTextNode(t));
+    el.appendChild(p);
+  });
+  el.scrollTop = el.scrollHeight;
+  computeMetrics();
+}
+
+function handle(msg) {
+  if (msg.setupComplete) {
+    ready = true;
+    log('Connesso. Il telefono sta squillando...');
+    ringP.then(() => { if (!active) return; lastBotEnd = Date.now(); sendJSON({ realtimeInput: { text: 'Il telefono squilla e tu rispondi come farebbe davvero una persona reale al telefono. Di\' solo la tua breve risposta iniziale e aspetta.' } }); });
+    return;
+  }
+  const sc = msg.serverContent;
+  if (sc) {
+    if (sc.interrupted) { stopPlayback(); if (cur.m) { lines.push([mk(), cleanSpokenText(cur.m) + ' …']); cur.m = ''; } }
+    const parts = sc.modelTurn && sc.modelTurn.parts;
+    if (parts) parts.forEach(p => { if (p.inlineData && p.inlineData.data) playChunk(unb64(p.inlineData.data)); });
+    if (sc.inputTranscription && sc.inputTranscription.text) {
+      if (cur.m) { lines.push([mk(), cleanSpokenText(cur.m)]); cur.m = ''; }
+      cur.u += sc.inputTranscription.text; $('heard').textContent = 'Ti ha sentito: «' + cur.u.slice(-120) + '»'; renderTr();
+    }
+    if (sc.outputTranscription && sc.outputTranscription.text) {
+      if (cur.u) { lines.push(['u', cur.u]); cur.u = ''; }
+      cur.m += sc.outputTranscription.text;
+      if (HANGUP_MARKER.test(cur.m)) hangupPending = true;
+      renderTr();
+    }
+    if (sc.turnComplete) {
+      if (cur.u) lines.push(['u', cur.u]);
+      if (cur.m) {
+        if (HANGUP_MARKER.test(cur.m)) hangupPending = true;
+        lines.push([mk(), cleanSpokenText(cur.m)]);
+        scanScore(cur.m);
+      }
+      cur = { u: '', m: '' };
+      renderTr();
+      if (hangupPending) {
+        setState('Chiusura chiamata', 'talk');
+        scheduleHangupIfNeeded();
+      }
+    }
+  }
+  if (msg.goAway) log('Sessione in chiusura per limite tempo. Riavvia la chiamata.', true);
+}
+
+function openSocket(instr, voice) {
+  const key = $('key').value.trim();
+  const a = ATTEMPTS[attempt];
+  ready = false;
+  ws = new WebSocket(ENDPOINT.replace('v1beta', (ATTEMPTS[attempt] || {}).ver || 'v1beta') + '?key=' + encodeURIComponent(key));
+  ws.onopen = () => sendJSON(buildSetup(a, instr, voice));
+  ws.onmessage = async ev => {
+    let txt = ev.data;
+    if (typeof txt !== 'string') txt = (txt instanceof Blob) ? await txt.text() : new TextDecoder().decode(txt);
+    let msg; try { msg = JSON.parse(txt); } catch (e) { return; }
+    handle(msg);
+  };
+  ws.onerror = () => {};
+  ws.onclose = ev => {
+    if (!active) return;
+    if (!ready) {
+      if (attempt + 1 < ATTEMPTS.length) {
+        attempt++;
+        log('Provo configurazione (' + (attempt + 1) + '/' + ATTEMPTS.length + ')...');
+        openSocket(instr, voice);
+      } else {
+        log('Connessione rifiutata. ' + (ev.reason || 'Verifica chiave API e piano Live.') + ' (codice ' + ev.code + ')', true);
+        end(true);
+      }
+    } else {
+      log(ev.reason ? 'Chiamata chiusa: ' + ev.reason : 'Chiamata terminata.', !!ev.reason && ev.code !== 1000);
+      end(true);
+    }
+  };
+}
+
+function onAudioChunk(raw, inRate) {
+  let sum = 0;
+  for (let i = 0; i < raw.length; i++) sum += raw[i] * raw[i];
+  const rms = Math.sqrt(sum / Math.max(1, raw.length));
+  if (!muted) { lvl.u = Math.max(lvl.u, Math.min(1, rms * 7)); if (rms > 0.015) { lastUserVoice = Date.now(); userMs += raw.length / inRate * 1000; } }
+  const pct = (muted ? 0 : Math.min(100, Math.round(rms * 360))) + '%';
+  if (isLiveMode) $('lVu').style.width = pct; else $('vu').style.width = pct;
+
+  if (!ready || muted || hangupPending || hungUp || !ws || ws.readyState !== 1) return;
+  const chunk = (resampler || (resampler = makeResampler(inRate, 16000)))(agc(raw, rms));
+  buf.push(chunk); bufLen += chunk.length;
+  if (bufLen < 2400) return;
+  const i16 = new Int16Array(bufLen); let o = 0;
+  buf.forEach(c => { for (let i = 0; i < c.length; i++) i16[o++] = Math.max(-1, Math.min(1, c[i])) * 32767; });
+  buf = []; bufLen = 0;
+  ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(i16.buffer), mimeType: 'audio/pcm;rate=16000' } } }));
+}
+
+function toggleMute() {
+  if (!active) return;
+  muted = !muted;
+  $('muteBtn').classList.toggle('active-mute', muted);
+  $('muteBtn').textContent = muted ? 'Smuta' : 'Muto';
+  if (!playing.length) setState('In ascolto', 'live');
+}
+
+async function startCall(liveTab) {
+  const key = $('key').value.trim();
+  if (!key) { log('Inserisci prima la chiave API Gemini.', true); return; }
+  saveKey();
+  isLiveMode = !!liveTab;
+  muted = false;
+  hangupPending = false;
+  clearTimeout(hangupTimer);
+  $('muteBtn').classList.remove('active-mute');
+  $('muteBtn').textContent = 'Muto';
+
+  const isReal = isLiveMode || selectedMode === 'real';
+  let whoKey = $('who').value;
+  if (isLiveMode) {
+    const keys = Object.keys(WHO);
+    whoKey = keys[Math.floor(Math.random() * keys.length)];
+    $('lAvatar').textContent = WHO[whoKey][2];
+    $('lName').textContent = WHO[whoKey][3];
+    $('lSub').textContent = 'Chiamata reale in corso...';
+  }
+  const profile = WHO[whoKey];
+  const chosenVoice = $('voiceOverride').value === 'auto' ? profile[1] : $('voiceOverride').value;
+  const diffKey = isReal ? 'dura' : $('diff').value;
+  const goalKey = $('goal').value;
+  const basePrompt = buildBasePrompt($('allowAttacks').checked, $('distractions').checked);
+  const instr = basePrompt + extraPrompt(whoKey) + '\n\n' +
+    (isLiveMode ? profile[4] : $('prompt').value) +
+    '\n\n' + DIFF[diffKey] +
+    (isReal ? '' : '\n' + GOAL_TEXT[goalKey] + '\n' + MODES[$('mode').value]);
+
+  currentMeta = {
+    whoLabel: profile[0],
+    diff: diffKey,
+    goal: isReal ? 'Nessuno (Reale)' : GOAL_LABEL[goalKey],
+    mode: isLiveMode ? 'LIVE Casuale' : (isReal ? 'Reale' : 'Allenamento'),
+    date: new Date().toLocaleString('it-IT')
+  };
+
+  lines = []; cur = { u: '', m: '' };
+  if (!isReal) renderTr();
+  $('go').disabled = true; $('lGo').disabled = true;
+  setState('Collegamento...'); log('');
+  $('timer').textContent = '00:00'; $('lTimer').textContent = '00:00';
+  active = true; attempt = 0; buf = []; bufLen = 0;
+  resampler = null; hungUp = false; inFeedback = false; nudges = 0; userMs = 0; lastUserVoice = lastBotEnd = Date.now(); savedId = null;
+  document.querySelectorAll('[data-o]').forEach(x => x.classList.remove('on'));
+
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Microfono non disponibile. Apri il file su HTTPS o http://localhost.');
+    }
+    const devId = $('micSelect').value;
+    const audioConstraints = {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+      sampleRate: { ideal: 16000 },
+      channelCount: 1,
+      ...(devId ? { deviceId: { exact: devId } } : {})
+    };
+
+    pctx = new AudioCtx();
+    await pctx.resume();
+    makeBus();
+    mic = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+    await refreshMics();
+    cctx = new AudioCtx();
+    await cctx.resume();
+    const inRate = cctx.sampleRate || 48000;
+
+    const source = cctx.createMediaStreamSource(mic);
+    procNode = cctx.createScriptProcessor(2048, 1, 1);
+    const silentGain = cctx.createGain();
+    silentGain.gain.value = 0;
+    procNode.onaudioprocess = e => onAudioChunk(e.inputBuffer.getChannelData(0), inRate);
+    source.connect(procNode);
+    procNode.connect(silentGain);
+    silentGain.connect(cctx.destination);
+
+    if ($('noise').checked || isReal) startNoise(whoKey);
+    ringP = $('ring').checked ? ring() : Promise.resolve();
+    ATTEMPTS = $('engine').value === 'emotivo' ? [EMO].concat(BASE_ATTEMPTS) : BASE_ATTEMPTS;
+    openSocket(instr, chosenVoice);
+    t0 = Date.now();
+    tick = setInterval(() => {
+      const s = Math.floor((Date.now() - t0) / 1000);
+      const ts = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      $('timer').textContent = ts; $('lTimer').textContent = ts; idleTick(s);
+    }, 1000);
+
+    $('end').disabled = false; $('muteBtn').disabled = false;
+    $('fb').disabled = false; $('fbText').disabled = false;
+    $('saveCall').disabled = false; $('lEnd').disabled = false;
+    setState('In ascolto', 'live');
+    log('Aspetta il "pronto" e parla chiaro a ritmo normale.');
+  } catch (err) {
+    console.error(err);
+    log('Errore: ' + (err && err.name ? '[' + err.name + '] ' : '') + (err && err.message ? err.message : err), true);
+    end(true);
+  }
+}
+
+function feedback() {
+  autoSave(); inFeedback = true;
+  hangupPending = false;
+  clearTimeout(hangupTimer);
+  stopPlayback();
+  sendJSON({ realtimeInput: { text: COACH_INSTRUCTIONS + '\n\nDai il feedback a voce in massimo 45 secondi.' } });
+  setState('Feedback in arrivo', 'talk');
+}
+
+function feedbackDetailed() {
+  autoSave(); inFeedback = true;
+  hangupPending = false;
+  clearTimeout(hangupTimer);
+  stopPlayback();
+  sendJSON({
+    realtimeInput: {
+      text: COACH_INSTRUCTIONS + '\n\nDai un report punto per punto con voto da 1 a 10 su: (1) Tono, dizione e chiarezza parole, (2) Status e frame control, (3) Apertura, (4) Gestione obiezioni e parole deboli. Concludi SEMPRE con la frase esatta "Punteggio complessivo: N su 10" (N intero da 1 a 10).'
+    }
+  });
+  setState('Report in arrivo', 'talk');
+}
+
+/* ---------- Storico Locale ---------- */
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('cc_history') || '[]'); } catch (e) { return []; }
+}
+function saveCallToHistory(silent) {
+  if (savedId) { if (!silent) log('Già salvata nello Storico.'); return; }
+  if (!currentMeta || (!lines.length && !cur.u && !cur.m)) {
+    if (!silent) log('Nessuna chiamata da salvare.', true);
+    return;
+  }
+  const m = computeMetrics();
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  const dur = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  const fullLines = lines.slice();
+  if (cur.u) fullLines.push(['u', cur.u]);
+  if (cur.m) fullLines.push([mk(), cleanSpokenText(cur.m)]);
+
+  const list = getHistory();
+  list.unshift({
+    id: (savedId = Date.now()),
+    date: currentMeta.date,
+    who: currentMeta.whoLabel,
+    diff: currentMeta.diff,
+    goal: currentMeta.goal,
+    mode: currentMeta.mode,
+    duration: dur,
+    ratio: m.ratio,
+    wpm: m.wpm,
+    weakCount: m.weakCount,
+    weakList: m.weakList,
+    transcript: fullLines,
+    outcome: null, score: null, qCount: m.qCount
+  });
+  try { localStorage.setItem('cc_history', JSON.stringify(list.slice(0, 150))); } catch (e) {}
+  if (!silent) log('Chiamata salvata nello Storico.');
+}
+
+function renderHistory() {
+  const body = $('histBody');
+  const list = getHistory();
+  body.textContent = '';
+  $('histDetail').style.display = 'none';
+  if (!list.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 9; td.style.color = '#93a199'; td.style.fontStyle = 'italic';
+    td.textContent = 'Nessuna chiamata salvata ancora.';
+    tr.appendChild(td); body.appendChild(tr); return;
+  }
+  list.forEach(item => {
+    const tr = document.createElement('tr');
+    const tagCls = item.diff === 'dura' ? 'tag hard' : item.diff === 'media' ? 'tag med' : 'tag';
+    const OUT = { ok: 'Raggiunto', mid: 'Quasi', ko: 'Non raggiunto' };
+    const cell = t => { const td = document.createElement('td'); td.textContent = t; return td; };
+    tr.appendChild(cell(item.date));
+    const t2 = document.createElement('td'), st2 = document.createElement('strong'), sp = document.createElement('span');
+    st2.textContent = item.who; sp.className = tagCls; sp.textContent = item.mode + ' • ' + item.diff;
+    t2.appendChild(st2); t2.appendChild(document.createElement('br')); t2.appendChild(sp); tr.appendChild(t2);
+    tr.appendChild(cell(item.goal)); tr.appendChild(cell(item.duration)); tr.appendChild(cell(item.ratio + '% (' + item.wpm + ' ppm)'));
+    tr.appendChild(cell(item.weakCount)); tr.appendChild(cell(item.score != null ? item.score + '/10' : '–')); tr.appendChild(cell(OUT[item.outcome] || '–'));
+    const tb = document.createElement('td'), bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = 'Apri'; tb.appendChild(bt); tr.appendChild(tb);
+    tr.querySelector('button').onclick = () => {
+      const box = $('histDetail');
+      box.style.display = 'block';
+      box.textContent = '';
+      item.transcript.forEach(([k, t]) => {
+        const p = document.createElement('p');
+        p.className = k;
+        const st = document.createElement('strong');
+        st.textContent = lab(k);
+        p.appendChild(st);
+        p.appendChild(document.createTextNode(t));
+        box.appendChild(p);
+      });
+    };
+    body.appendChild(tr);
+  });
+}
+
+$('clearHistory').onclick = () => {
+  try { localStorage.removeItem('cc_history'); } catch (e) {}
+  renderHistory();
+};
+
+function copyTranscript() {
+  const txt = lines.map(([k, t]) => lab(k) + t).join('\n');
+  if (!txt) { log('Nessuna trascrizione da copiare.', true); return; }
+  navigator.clipboard.writeText(txt).then(
+    () => log('Trascrizione copiata negli appunti.'),
+    () => log('Impossibile copiare automaticamente.', true)
+  );
+}
+
+function end(keepMsg) {
+  hangupPending = false;
+  clearTimeout(hangupTimer);
+  if (active) autoSave();
+  if (active && t0) useCount('min', (Date.now() - t0) / 60000);
+  active = false; ready = false; muted = false; hungUp = false; inFeedback = false; bus = null; lvl.u = lvl.b = 0;
+  clearInterval(tick);
+  try { procNode && procNode.disconnect(); } catch (e) {}
+  try { ws && ws.close(); } catch (e) {}
+  try { mic && mic.getTracks().forEach(t => t.stop()); } catch (e) {}
+  try { noiseSrc && noiseSrc.stop(); } catch (e) {}
+  try { cctx && cctx.close(); } catch (e) {}
+  try { pctx && pctx.close(); } catch (e) {}
+  procNode = null; playing = []; nextT = 0; noiseSrc = null;
+  $('vu').style.width = '0%'; $('lVu').style.width = '0%';
+  pulseSpeaker(0);
+  $('muteBtn').classList.remove('active-mute');
+  $('muteBtn').textContent = 'Muto';
+  $('go').disabled = false; $('lGo').disabled = false;
+  $('end').disabled = true; $('muteBtn').disabled = true;
+  $('fb').disabled = true; $('fbText').disabled = true; $('lEnd').disabled = true;
+  if (isLiveMode) $('lSub').textContent = 'Chiamata chiusa. Controlla la scheda Storico per rivederla.';
+  setState('Pronto');
+  if (keepMsg !== true) log('');
+}
+
+$('go').onclick = () => startCall(false);
+$('lGo').onclick = () => startCall(true);
+$('muteBtn').onclick = toggleMute;
+$('end').onclick = () => end();
+$('lEnd').onclick = () => end();
+$('fb').onclick = feedback;
+$('fbText').onclick = feedbackDetailed;
+$('saveCall').onclick = () => saveCallToHistory(false);
+$('copyTr').onclick = copyTranscript;
+
+document.addEventListener('keydown', e => {
+  if (e.key.toLowerCase() === 'm' && active && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+    toggleMute();
+  }
+});
+
+/* ===== v10: realismo, dashboard, esiti ===== */
+function mkEl(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+function setStage(k) {
+  const a = $('stAvatar'); if (!a) return;
+  a.textContent = WHO[k][2]; $('stName').textContent = WHO[k][3];
+  const t = $('stTags'); t.textContent = ''; (TAGS[k] || []).forEach(x => t.appendChild(mkEl('span', '', x)));
+}
+function extraPrompt(k) {
+  const n = $('cName').value.trim(), c = $('cCompany').value.trim(), o = $('cOffer').value.trim();
+  let t = '\n\n' + (DET[k] || '') + rollMood() + '\n' + SWEAR[$('swear').value] + '\nStile vocale: ' + (STYLE[k] || '') +
+    '\nDirezione vocale (recitala, non descriverla): intonazione mai uniforme, parti più piano e acceleri quando ti scaldi; respiri e piccole pause prima di una domanda scomoda; esitazioni vere ("eh…", "allora…", "vediamo") e frasi lasciate a metà; mentre l\'altro parla ogni tanto un "mh" o un "sì" sottovoce; sospiri, un mezzo sorriso nella voce se qualcosa ti diverte, fiato corto se sei di corsa; ogni tanto un rumore umano (schiarirsi la voce, schiocco di lingua); non scandire come un annunciatore.\nRitmo da telefonata vera: risposte spesso sotto 12 parole, a volte una sola; non spieghi mai le emozioni a parole, le fai sentire dal tono; ricordi quello che ti è stato detto e lo riprendi dopo; se non senti bene chiedi di ripetere invece di inventare. Prima di rispondere capisci cosa intende davvero chi parla, anche se la frase è spezzata o sgrammaticata, e rispondi al punto che ha toccato, mai a un copione; ignora i rumori di fondo e il tuo stesso eco.';
+  if (n || c || o) t += '\nChi ti sta chiamando (lo scopri solo quando lo dice): ' + (n || 'uno sconosciuto') + (c ? ' di ' + c : '') + (o ? ', che propone ' + o : '') + '.';
+  t += '\nParole che potresti sentire (ascoltale con attenzione, anche se dette in fretta o con accento): ' + [n, c, 'sito web', 'preventivo', 'hosting', 'dominio', 'SEO', 'Google', 'Instagram', 'WhatsApp', 'e-commerce', '48 ore', '72 ore'].filter(Boolean).join(', ') + '.';
+  return t;
+}
+function makeBus() {
+  bus = null; if (!$('phoneFx').checked || !pctx) return;
+  const hp = pctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
+  const lp = pctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400;
+  const g = pctx.createGain(); g.gain.value = 1.2;
+  hp.connect(lp); lp.connect(g); g.connect(pctx.destination); bus = hp;
+}
+function tone(f, t, d, v) {
+  const o = pctx.createOscillator(), g = pctx.createGain();
+  o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.02);
+  g.gain.setValueAtTime(v, t + d - 0.03); g.gain.linearRampToValueAtTime(0, t + d);
+  o.connect(g); g.connect(bus || pctx.destination); o.start(t); o.stop(t + d);
+}
+function ring() { if (!pctx) return Promise.resolve(); const t = pctx.currentTime + 0.2; tone(425, t, 1, 0.1); tone(425, t + 3, 1, 0.1); return new Promise(r => setTimeout(r, 4300)); }
+function clickTone() { if (!pctx) return; try { tone(900, pctx.currentTime, 0.05, 0.2); tone(300, pctx.currentTime + 0.07, 0.15, 0.12); } catch (e) {} }
+function idleTick(s) {
+  if (s === 840) log('Mancano circa 60 secondi al limite di 15 minuti della sessione.', true);
+  if (!ready || !active || muted || hungUp || inFeedback || hangupPending || playing.length || !ws || ws.readyState !== 1) return;
+  const now = Date.now();
+  if (now - Math.max(lastUserVoice, lastBotEnd) > 9000 && nudges < 2) {
+    nudges++; lastBotEnd = now;
+    sendJSON({ realtimeInput: { text: nudges === 1
+      ? "[Silenzio: chi chiama non dice niente da 9 secondi. Reagisci come una persona vera, ad esempio 'Pronto? C'è qualcuno?'.]"
+      : "[Ancora silenzio. Sbuffa, di' una frase di chiusura brevissima e termina con [CHIUDI_CHIAMATA].]" } });
+  }
+}
+function autoSave() { if (savedId) return; if (active) saveCallToHistory(true); else if ($('pane-wa').classList.contains('active') && wa.lines.length) waSave(null); }
+function updateEntry(id, patch) {
+  const l = getHistory(), e = l.find(x => x.id === id); if (!e) return false;
+  Object.assign(e, patch); try { localStorage.setItem('cc_history', JSON.stringify(l)); } catch (x) {} return true;
+}
+function callEnded() {
+  hangupPending = false; clearTimeout(hangupTimer); stopPlayback(); clickTone();
+  if (isLiveMode) { log('L\'interlocutore ha riattaccato.', true); end(true); return; }
+  hungUp = true; autoSave(); setState('Ha riattaccato', '');
+  log('L\'interlocutore ha riattaccato. Chiedi il feedback oppure riaggancia.', true);
+  if ($('autoFb').checked) setTimeout(() => { if (active && hungUp && !inFeedback) feedbackDetailed(); }, 1200);
+}
+function scanScore(t) {
+  if (!inFeedback || !t) return;
+  const m = t.match(/punteggio complessivo\D{0,6}(\d{1,2})/i); if (!m) return;
+  const v = Math.max(1, Math.min(10, +m[1])); if (savedId) updateEntry(savedId, { score: v });
+  log('Voto del coach: ' + v + '/10');
+}
+document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+  autoSave(); if (!savedId) { log('Fai prima una chiamata.', true); return; }
+  updateEntry(savedId, { outcome: b.dataset.o });
+  document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x === b)); log('Esito salvato.');
+});
+
+function spark(box, vals, lo, hi, color) {
+  box.textContent = '';
+  if (vals.length < 2) { box.appendChild(mkEl('p', 'empty', 'Servono almeno 2 chiamate con questo dato.')); return; }
+  const W = 360, H = 110, P = 10, ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%');
+  const x = i => P + i * (W - 2 * P) / (vals.length - 1), y = v => H - P - (Math.min(hi, Math.max(lo, v)) - lo) / ((hi - lo) || 1) * (H - 2 * P);
+  const pl = document.createElementNS(ns, 'polyline'); pl.setAttribute('points', vals.map((v, i) => x(i) + ',' + y(v)).join(' '));
+  pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', color); pl.setAttribute('stroke-width', '2.5'); svg.appendChild(pl);
+  vals.forEach((v, i) => { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x(i)); c.setAttribute('cy', y(v)); c.setAttribute('r', 3.5); c.setAttribute('fill', color);
+    const t = document.createElementNS(ns, 'title'); t.textContent = String(v); c.appendChild(t); svg.appendChild(c); });
+  box.appendChild(svg);
+}
+function renderDash() {
+  const L = getHistory().slice().reverse();
+  const avg = a => a.length ? Math.round(a.reduce((p, q) => p + q, 0) / a.length * 10) / 10 : 0;
+  const scores = L.filter(x => x.score != null).map(x => x.score);
+  const outs = L.filter(x => x.outcome), wins = outs.filter(x => x.outcome === 'ok').length;
+  const days = new Set(L.map(x => new Date(x.id).toDateString()));
+  let streak = 0; for (const d = new Date(); days.has(d.toDateString()); d.setDate(d.getDate() - 1)) streak++;
+  const k = $('dKpis'); k.textContent = '';
+  [[L.length, 'Chiamate'], [avg(L.map(x => x.ratio)) + '%', 'Tuo tempo parlato'], [avg(L.map(x => x.weakCount)), 'Parole deboli (media)'],
+   [scores.length ? avg(scores) + '/10' : '–', 'Voto coach medio'], [outs.length ? Math.round(wins / outs.length * 100) + '%' : '–', 'Obiettivi raggiunti'], [streak, 'Giorni di fila']]
+    .forEach(([v, l]) => { const d = mkEl('div', 'kpi'); d.appendChild(mkEl('div', 'v', String(v))); d.appendChild(mkEl('div', 'l', l)); k.appendChild(d); });
+  const last = L.slice(-15);
+  spark($('dWeak'), last.map(x => x.weakCount), 0, Math.max(5, ...last.map(x => x.weakCount)), '#f59e0b');
+  spark($('dScore'), last.filter(x => x.score != null).map(x => x.score), 0, 10, '#22c57e');
+  const h = $('dHeat'); h.textContent = ''; const cnt = {};
+  L.forEach(x => { const q = new Date(x.id).toDateString(); cnt[q] = (cnt[q] || 0) + 1; });
+  for (let i = 27; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const n = cnt[d.toDateString()] || 0;
+    const c = mkEl('span', 'hc l' + Math.min(4, n)); c.title = d.toLocaleDateString('it-IT') + ': ' + n + ' chiamate'; h.appendChild(c); }
+  const lv = $('dLvl'); lv.textContent = ''; const by = {};
+  L.forEach(x => { (by[x.who] = by[x.who] || []).push(x); });
+  Object.entries(by).forEach(([w, a]) => { const r = mkEl('div', 'lvl-row'), bar = mkEl('div', 'lvl-bar'), fill = mkEl('i'); const done = a.filter(x => x.outcome === 'ok').length;
+    fill.style.width = Math.round(done / a.length * 100) + '%'; bar.appendChild(fill);
+    r.appendChild(mkEl('span', '', w.replace(/^Lvl \d+ • /, ''))); r.appendChild(bar); r.appendChild(mkEl('b', '', a.length + ' • ' + done + ' ok')); lv.appendChild(r); });
+  if (!L.length) lv.appendChild(mkEl('p', 'empty', 'Nessuna chiamata ancora.'));
+  const tw = {}; L.forEach(x => (x.weakList || []).forEach(w => { const m = w.match(/^(.*?)(?: \(×(\d+)\))?$/); tw[m[1]] = (tw[m[1]] || 0) + (+m[2] || 1); }));
+  const top = $('dTop'); top.textContent = '';
+  Object.entries(tw).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([w, n]) => top.appendChild(mkEl('span', 'tag hard', w + ' ×' + n)));
+  if (!Object.keys(tw).length) top.appendChild(mkEl('p', 'empty', 'Nessuna parola debole registrata.'));
+  const tips = $('dTips'); tips.textContent = ''; const rec = L.slice(-5), t = [];
+  if (rec.length) {
+    const r = avg(rec.map(x => x.ratio)), w = avg(rec.map(x => x.weakCount)), q = avg(rec.map(x => x.qCount || 0));
+    if (r > 60) t.push('Parli per il ' + r + '% del tempo: fai più domande e lascia parlare l\'altro.');
+    if (r < 30) t.push('Parli solo il ' + r + '% del tempo: prendi più spazio fin dai primi 20 secondi.');
+    if (w >= 3) t.push('In media ' + w + ' parole deboli a chiamata: sostituisci "scusi", "disturbo", "magari" con frasi dirette.');
+    if (q < 2) t.push('Poche domande per chiamata: ne servono almeno 2-3 per guidare la conversazione.');
+    if (outs.length >= 3 && outs.slice(-3).filter(x => x.outcome === 'ok').length >= 2) t.push('Vai bene: prova il livello successivo o la difficoltà Dura.');
+  }
+  if (!t.length) t.push(rec.length ? 'Ottimo ritmo: continua con chiamate in modalità Reale.' : 'Fai qualche chiamata: qui compaiono consigli su misura.');
+  t.forEach(x => tips.appendChild(mkEl('li', '', x)));
+}
+$('exportHist').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(getHistory(), null, 1)], { type: 'application/json' })); a.download = 'cold-call-storico.json'; a.click(); };
+$('importHist').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (Array.isArray(d)) { const c = getHistory(), ids = new Set(c.map(x => x.id));
+    localStorage.setItem('cc_history', JSON.stringify(c.concat(d.filter(x => x && x.id && !ids.has(x.id))).sort((a, b) => b.id - a.id).slice(0, 150))); renderHistory(); } } catch (err) {}
+  e.target.value = '';
+};
+['cName', 'cCompany', 'cOffer', 'swear', 'patience', 'phoneFx', 'ring', 'autoFb', 'noise', 'allowAttacks', 'distractions', 'voiceOverride', 'engine', 'waSpeed'].forEach(id => {
+  const e = $(id); if (!e) return; let v = null; try { v = localStorage.getItem('cc_s_' + id); } catch (x) {}
+  if (v !== null) { if (e.type === 'checkbox') e.checked = v === '1'; else e.value = v; }
+  e.addEventListener('change', () => { try { localStorage.setItem('cc_s_' + id, e.type === 'checkbox' ? (e.checked ? '1' : '0') : e.value); } catch (x) {} });
+});
+$('patience').oninput = () => { $('patV').textContent = $('patience').value; }; $('patV').textContent = $('patience').value;
+(function loop() { lvl.u *= .86; lvl.b *= .88; const r = document.documentElement.style; r.setProperty('--u', lvl.u.toFixed(3)); r.setProperty('--b', lvl.b.toFixed(3)); requestAnimationFrame(loop); })();
+
+/* ===== v11: persona piu' vera + WhatsApp ===== */
+const MOODS = ['giornata storta: un fornitore ti ha dato buca e sei già nervoso', 'buon umore: hai appena fatto un buon incasso', 'stanco: hai dormito poco', 'distratto: stai seguendo altro mentre rispondi', 'sospettoso: stamattina ti hanno già provato a vendere roba', 'tranquillo: hai un momento di pausa'];
+const HIDDEN = ['hai già pagato per un sito o una pagina e ti sei sentito fregato (lo dici solo se ti fanno una domanda sul passato)', 'il vero problema è il tempo: non avresti chi aggiorna i contenuti', 'ti preoccupano i canoni mensili nascosti', 'ti fidi del passaparola, ma ti pesa che i giovani non ti trovino su Google', 'vuoi sentire prima il parere di un socio o di un familiare e non lo dici subito'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function rollMood() {
+  return "\nStato d'animo di oggi (non dirlo mai, fallo sentire dal tono): " + pick(MOODS) + ".\nMotivo nascosto (emerge solo se chi scrive o chiama fa le domande giuste, mai spontaneamente): " + pick(HIDDEN) + ".\nHai una vita vera: famiglia, abitudini, cose di cui ti lamenti (fornitori, tasse, affitto, clienti). Ogni tanto ne citi una in due parole e torni al discorso. Non sei sempre logico: a volte dici no per riflesso e poi ti incuriosisci, a volte dici sì per cortesia e poi scarichi.";
+}
+const WA_BASE = `Stai scrivendo su WhatsApp come la persona descritta sotto. Non sei un'AI né un assistente e non lo dici mai.
+Come scrive una persona vera su WhatsApp: messaggi brevi, spesso 2-3 messaggi di fila; minuscole e poca punteggiatura; abbreviazioni ("nn", "cmq", "xké", "ok", "ti faccio sapere"); ogni tanto un typo o un'emoji (👍 🙏 😅), senza esagerare; niente elenchi né frasi da assistente.
+Non rispondi sempre subito: se il messaggio è lungo, insistente o ti arriva in un brutto momento puoi leggere e non rispondere (letto_ma_ignora). Se ti arriva un papiro ti irriti ("troppo lungo, riassumi"). Ricordi tutto quello che è stato detto.
+Chi ti scrive è un venditore di siti web che ti ha già sentito o contattato. Gli allegati che ti manda (anteprima, preventivo PDF, link demo, caso studio) sono nel mondo della conversazione: reagisci come se li vedessi davvero, ma puoi dubitarne (chi è questo locale? e se poi mi cambiano il prezzo?).
+Se ti chiede soldi o dati subito o insiste dopo un no, ti infastidisci o chiudi. Se fa domande giuste e porta qualcosa di concreto per il TUO caso, ti apri poco alla volta; non accetti mai al primo messaggio.
+Come NON scrivi mai: "Certo!", "Assolutamente", "Capisco perfettamente", "Grazie per l'interesse", "Ottima domanda", frasi lunghe e ben costruite, elenchi, tre frasi dove ne basta una, una domanda in ogni messaggio. Spesso rispondi solo a metà del messaggio e ignori il resto; a volte rispondi con una parola, un "?" o una sola emoji.
+Esempi di tono (non copiarli): venditore "Buongiorno, sono Nico, le avevo accennato del sito" → ["ah si","dimmi"]; venditore con 6 righe di spiegazione → ["troppo lungo","dimmi in 2 righe"]; venditore con preventivo → ["490?","e poi ogni mese cosa pago"]; venditore che insiste → ["ti ho detto che ci penso","👍"].
+Rispondi SOLO con un JSON: {"messaggi":["..."],"attesa_secondi":N,"letto_ma_ignora":false,"stato":"chiuso|infastidito|freddo|neutro|incuriosito|interessato"} (attesa_secondi tra 2 e 20, "stato" = quanto sei convinto adesso).`;
+const WABIZ = { bar: 'Caffetteria Giulia', pub: 'Pub Luca', pizzeria: 'Pizzeria da Gennaro', idraulico: 'Idraulica Franco', dentista: 'Studio Dentistico Elena', immobiliare: 'Immobiliare Matteo', marketing: 'Agenzia Chiara', commercialista: 'Studio Ferri', edile: 'Edilizia Sergio', ecommerce: 'Atelier Online Sara', pmi: 'Meccanica Andrea Srl', startup: 'Valentina Labs', lupo: 'Il Lupo Capital' };
+const THERMO = { chiuso: 0, infastidito: 12, freddo: 28, neutro: 45, incuriosito: 68, interessato: 90 };
+const wa = { k: 'bar', contents: [], lines: [], t0: 0, busy: false, started: false, sys: '' };
+Object.entries(WHO).forEach(([k, v]) => $('waWho').add(new Option(v[0], k)));
+$('waBiz').value = WABIZ.bar;
+$('waWho').onchange = () => { $('waBiz').value = WABIZ[$('waWho').value]; waNew(); };
+const wms = ms => new Promise(r => setTimeout(r, window.__WA_FAST ? 0 : ms));
+const hhmm = () => new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+const slug = t => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
+
+const TM_FAST = ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+const TM_FULL = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+const textOf = j => ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('');
+async function readSSE(r, cb) {
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
+  for (;;) {
+    const { value, done } = await rd.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }).replace(/\r/g, ''); let i;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+      ev.split('\n').filter(l => l.startsWith('data:')).forEach(l => { try { full += textOf(JSON.parse(l.slice(5))); cb(full); } catch (e) {} });
+    }
+  }
+  return full;
+}
+async function genText(system, contents, json, opt) {
+  opt = opt || {};
+  const key = $('key').value.trim();
+  if (!key) throw new Error('Inserisci la chiave API Gemini nella scheda Chiamata.');
+  const slot = 'cc_tm_' + (opt.fast ? 'f' : 'n'); let best = null; try { best = localStorage.getItem(slot); } catch (e) {}
+  const list = opt.fast ? TM_FAST : TM_FULL, order = best ? [best].concat(list.filter(m => m !== best)) : list;
+  let err = '', nt; try { nt = new Set(JSON.parse(localStorage.getItem('cc_nt') || '[]')); } catch (e) { nt = new Set(); }
+  for (const m of order) {
+    for (const think of (nt.has(m) ? [false] : [true, false])) {
+      const gc = Object.assign({ temperature: opt.temp || 1.15, topP: 0.95 }, json ? { responseMimeType: 'application/json' } : {});
+      if (opt.max) gc.maxOutputTokens = opt.max;
+      if (think) gc.thinkingConfig = { thinkingBudget: 0 };
+      const stream = !!opt.onDelta;
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + (stream ? ':streamGenerateContent?alt=sse&' : ':generateContent?') + 'key=' + encodeURIComponent(key), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gc }) });
+      if (r.ok) { try { localStorage.setItem(slot, m); } catch (e) {} useCount('req'); return (stream && r.body && r.body.getReader) ? await readSSE(r, opt.onDelta) : textOf(await r.json()); }
+      err = r.status + ' ' + (await r.text()).slice(0, 140);
+      if (r.status === 400 && think) { nt.add(m); try { localStorage.setItem('cc_nt', JSON.stringify([...nt])); } catch (e) {} continue; }
+      if ([401, 403, 429].includes(r.status)) { const e = new Error(err); e.status = r.status; throw e; }
+      break;
+    }
+  }
+  throw new Error(err);
+}
+function waSysText() {
+  const k = $('waWho').value, n = $('cName').value.trim(), c = $('cCompany').value.trim(), o = $('cOffer').value.trim();
+  return WA_BASE + '\nAdesso sono le ' + hhmm() + ' di ' + new Date().toLocaleDateString('it-IT', { weekday: 'long' }) + ': se è un orario di punta per il tuo lavoro sei impegnato e rispondi a scatti.\n\n' + WHO[k][4] + '\n' + (DET[k] || '') + rollMood() + '\n' + SWEAR[$('swear').value] +
+    ((n || c || o) ? '\nChi ti scrive: ' + (n || 'uno sconosciuto') + (c ? ' di ' + c : '') + (o ? ', che propone ' + o : '') + '.' : '');
+}
+function waMsg(side, node, txt) {
+  const row = mkEl('div', 'wa-row ' + side), b = mkEl('div', 'wa-b');
+  if (txt) b.appendChild(document.createTextNode(txt));
+  if (node) b.appendChild(node);
+  const meta = mkEl('span', 'wa-meta', hhmm() + (side === 'out' ? ' ' : ''));
+  if (side === 'out') { row._tk = mkEl('span', 'wa-tk', '✓'); meta.appendChild(row._tk); }
+  b.appendChild(meta); row.appendChild(b); $('waBody').appendChild(row); $('waBody').scrollTop = 1e9; return row;
+}
+function waNew() {
+  const k = $('waWho').value; wa.k = k; wa.contents = []; wa.lines = []; wa.busy = false; wa.started = true; wa.t0 = Date.now(); wa.sys = waSysText();
+  $('waBody').textContent = ''; $('waReport').style.display = 'none'; $('waTh').style.width = '45%';
+  $('waThermo').style.display = selectedMode === 'real' ? 'none' : 'block';
+  $('waAv').textContent = WHO[k][2]; $('waName').textContent = WHO[k][0].replace(/^Lvl \d+ • /, ''); $('waSt').textContent = 'online';
+  $('waBody').appendChild(mkEl('div', 'wa-sys', 'Hai il suo numero dopo la chiamata. Scrivi per primo.'));
+  document.querySelectorAll('[data-o]').forEach(x => x.classList.remove('on'));
+  savedId = null;
+}
+async function waSend(text, desc, node) {
+  if (wa.busy || (!text && !desc)) return;
+  wa.busy = true;
+  const row = waMsg('out', node, text); const full = (text || '') + (desc ? (text ? '\n' : '') + desc : '');
+  wa.lines.push(['u', full]); wa.contents.push({ role: 'user', parts: [{ text: full }] });
+  await wms(900); row._tk.textContent = '✓✓'; await wms(1500 + Math.random() * 2500); row._tk.classList.add('rd');
+  let rep;
+  try {
+    const raw = await genText(wa.sys, wa.contents, true, { fast: true, max: 350 });
+    try { rep = JSON.parse(raw.replace(/^```(?:json)?|```$/g, '').trim()); } catch (e) { rep = { messaggi: [raw.trim()], attesa_secondi: 3 }; }
+  } catch (e) { $('waBody').appendChild(mkEl('div', 'wa-sys', 'Errore: ' + e.message)); wa.busy = false; return; }
+  wa.contents.push({ role: 'model', parts: [{ text: JSON.stringify(rep) }] });
+  if (rep.stato in THERMO) $('waTh').style.width = THERMO[rep.stato] + '%';
+  if (!rep.letto_ma_ignora) {
+    await wms(Math.min($('waSpeed').value === 'real' ? 45 : 18, Math.max(1, +rep.attesa_secondi || 3) * ($('waSpeed').value === 'real' ? 2.5 : 1)) * 1000);
+    for (const m of (rep.messaggi || []).filter(Boolean)) {
+      $('waSt').textContent = 'sta scrivendo…'; await wms(Math.min(4000, 400 + m.length * 45));
+      const h = humanize(m); waMsg('in', null, h.t); wa.lines.push(['m', h.t]);
+      if (h.fix) { await wms(900); $('waSt').textContent = 'sta scrivendo…'; await wms(700); waMsg('in', null, h.fix); wa.lines.push(['m', h.fix]); }
+      $('waSt').textContent = 'online'; await wms(700 + Math.random() * 900);
+    }
+  } else { $('waSt').textContent = 'ultimo accesso alle ' + hhmm(); }
+  wa.busy = false;
+}
+function attNode(kind) {
+  const biz = $('waBiz').value.trim() || 'La tua attività', c = mkEl('div');
+  if (kind === 'site') {
+    c.className = 'wa-site'; c.appendChild(mkEl('div', 'wa-bar', '🔒 www.' + slug(biz) + '.it'));
+    const h = mkEl('div', 'wa-hero'); h.appendChild(mkEl('b', '', biz)); h.appendChild(mkEl('small', '', 'Il posto giusto, a due passi da te')); h.appendChild(mkEl('span', 'wa-cta', 'Chiama / Prenota ora')); c.appendChild(h);
+    const g = mkEl('div', 'wa-feat'); ['Servizi', 'Orari e mappa', 'Recensioni'].forEach(t => g.appendChild(mkEl('i', '', t))); c.appendChild(g); c.appendChild(mkEl('em', 'wa-sim', 'Anteprima simulata'));
+  } else if (kind === 'quote') {
+    c.className = 'wa-doc'; c.appendChild(mkEl('span', '', 'PDF'));
+    const d = mkEl('div'); d.appendChild(mkEl('b', '', 'Preventivo_' + slug(biz) + '.pdf')); d.appendChild(mkEl('small', '', '1 pagina · ' + $('waPrice').value + ' una tantum · online in ' + $('waDays').value)); c.appendChild(d);
+  } else if (kind === 'link') {
+    c.className = 'wa-lk'; c.appendChild(mkEl('div', '', '')); c.firstChild.appendChild(mkEl('b', '', biz + ' — sito demo')); c.firstChild.appendChild(mkEl('small', '', 'https://' + slug(biz) + '-demo.it'));
+  } else {
+    c.className = 'wa-doc'; c.appendChild(mkEl('span', '', '+34%'));
+    const d = mkEl('div'); d.appendChild(mkEl('b', '', 'Caso studio: locale simile')); d.appendChild(mkEl('small', '', 'Richieste dirette in 2 mesi dopo il nuovo sito')); c.appendChild(d);
+  }
+  return c;
+}
+function attDesc(kind) {
+  const biz = $('waBiz').value.trim() || 'la tua attività';
+  return { site: '[Allegato: immagine con l\'anteprima grafica del tuo futuro sito "' + biz + '": homepage con titolo, pulsante per chiamare o prenotare, sezione servizi, orari con mappa e recensioni. È una bozza veloce.]',
+    quote: '[Allegato: PDF "Preventivo" per ' + biz + ': sito completo a ' + $('waPrice').value + ' una tantum, online in ' + $('waDays').value + ', dominio e hosting del primo anno inclusi.]',
+    link: '[Link inviato: https://' + slug(biz) + '-demo.it — pagina di prova già online e navigabile.]',
+    case: '[Allegato: immagine di un caso studio: un locale simile al tuo ha avuto +34% di richieste dirette in 2 mesi dopo il nuovo sito (esempio portato dal venditore).]' }[kind];
+}
+document.querySelectorAll('[data-att]').forEach(b => b.onclick = () => waSend('', attDesc(b.dataset.att), attNode(b.dataset.att)));
+function waSubmit() { const t = $('waInput').value.trim(); if (!t) return; $('waInput').value = ''; waSend(t); }
+$('waSend').onclick = waSubmit; $('waInput').addEventListener('keydown', e => { if (e.key === 'Enter') waSubmit(); });
+$('waNew').onclick = waNew;
+$('waFb').onclick = async () => {
+  if (!wa.lines.length) { $('waReport').style.display = 'block'; $('waReport').textContent = 'Scrivi qualcosa prima di chiedere l\'analisi.'; return; }
+  $('waReport').style.display = 'block'; $('waReport').textContent = 'Analizzo la chat…';
+  const tr = wa.lines.map(([k, t]) => (k === 'u' ? 'VENDITORE: ' : 'CLIENTE: ') + t).join('\n');
+  const sys = '' + COACH_CORE + ' Valuta una chat di vendita su WhatsApp. Analizza la chat tra VENDITORE e CLIENTE. Rispondi in italiano, schietto e pratico, massimo 220 parole: 1) apertura e tono, 2) lunghezza e chiarezza dei messaggi, 3) uso degli allegati (anteprima, preventivo, link, caso studio): al momento giusto?, 4) gestione obiezioni e call to action, 5) riscrivi il suo messaggio più debole in versione migliore. Concludi SEMPRE con "Punteggio complessivo: N su 10".';
+  try {
+    let out;
+    try { out = await genText(sys, [{ role: 'user', parts: [{ text: tr }] }], false, { max: 700 }); }
+    catch (e) { out = localCoach(wa.lines, 'wa').text + '\n\n(Analisi offline: ' + (e.status === 429 ? 'limite gratuito raggiunto' : 'errore API') + ')'; }
+    $('waReport').textContent = out.trim();
+    const m = out.match(/punteggio complessivo\D{0,6}(\d{1,2})/i); waSave(m ? Math.max(1, Math.min(10, +m[1])) : null);
+  } catch (e) { $('waReport').textContent = 'Errore: ' + e.message; }
+};
+function waSave(score) {
+  const U = wa.lines.filter(x => x[0] === 'u').map(x => x[1]).join(' '), M = wa.lines.filter(x => x[0] === 'm').map(x => x[1]).join(' ');
+  const uw = U.split(/\s+/).filter(Boolean).length, mw = M.split(/\s+/).filter(Boolean).length, low = ' ' + U.toLowerCase() + ' ';
+  const weak = WEAK_WORDS.filter(w => new RegExp('(^|[\\s.,;!?])' + w.replace(/\s+/g, '\\s+') + '([\\s.,;!?]|$)', 'i').test(low));
+  const sec = Math.floor((Date.now() - wa.t0) / 1000), dur = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  const entry = { date: new Date().toLocaleString('it-IT'), who: WHO[wa.k][0], diff: 'media', goal: 'Vendere il sito su WhatsApp', mode: 'WhatsApp', duration: dur,
+    ratio: (uw + mw) ? Math.round(uw / (uw + mw) * 100) : 0, wpm: 0, weakCount: weak.length, weakList: weak, transcript: wa.lines.slice(), outcome: null, score, qCount: (U.match(/\?/g) || []).length };
+  if (savedId && updateEntry(savedId, entry)) return;
+  const l = getHistory(); entry.id = savedId = Date.now(); l.unshift(entry);
+  try { localStorage.setItem('cc_history', JSON.stringify(l.slice(0, 150))); } catch (e) {}
+}
+
+/* ===== v12: ricampionatore, umanizzazione WhatsApp ===== */
+function makeResampler(inR, outR) {
+  const ratio = inR / outR;
+  if (Math.abs(ratio - 1) < 1e-6) return x => x;
+  const fc = Math.min(0.5, 0.45 * outR / inR), K = Math.ceil(8 * Math.max(1, ratio));
+  let carry = new Float32Array(0), pos = 0;
+  return function (x) {
+    const buf = new Float32Array(carry.length + x.length); buf.set(carry); buf.set(x, carry.length);
+    const out = []; let p = pos;
+    while (Math.floor(p) + K < buf.length) {
+      const c = Math.floor(p), fr = p - c; let acc = 0, ws = 0;
+      for (let j = -K; j <= K; j++) {
+        const idx = c + j; if (idx < 0) continue;
+        const t = j - fr, h = (Math.abs(t) < 1e-9 ? 2 * fc : Math.sin(2 * Math.PI * fc * t) / (Math.PI * t)) * (0.5 + 0.5 * Math.cos(Math.PI * t / (K + 1)));
+        acc += h * buf[idx]; ws += h;
+      }
+      out.push(ws ? acc / ws : 0); p += ratio;
+    }
+    const keep = Math.max(0, Math.floor(p) - K); carry = buf.slice(keep); pos = p - keep;
+    return Float32Array.from(out);
+  };
+}
+function humanize(m) {
+  let t = String(m).trim().replace(/^(certo|assolutamente|perfetto|capisco)[,!.]\s*/i, '').replace(/!{2,}/g, '!').replace(/\.$/, '');
+  if (t.length > 180) { const c = t.slice(0, 180).lastIndexOf(' '); t = t.slice(0, c > 60 ? c : 180); }
+  if (Math.random() < 0.5 && /^[A-ZÀ-Ú][a-zà-ú]/.test(t)) t = t[0].toLowerCase() + t.slice(1);
+  if (Math.random() < 0.25) t = t.replace(/\bnon\b/g, 'nn');
+  if (Math.random() < 0.15) t = t.replace(/\bche\b/g, 'ke');
+  let fix = null;
+  if (Math.random() < 0.05) {
+    const w = t.match(/[a-zà-ú]{6,}/gi);
+    if (w) { const o = w[Math.floor(Math.random() * w.length)], i = 1 + Math.floor(Math.random() * (o.length - 3)), ty = o.slice(0, i) + o[i + 1] + o[i] + o.slice(i + 2); if (ty !== o) { t = t.replace(o, ty); fix = '*' + o; } }
+  }
+  return { t, fix };
+}
+
+/* ===== v13: scheda Coach ===== */
+const co = { contents: [], busy: false, started: false };
+function coMsg(side, text) {
+  const row = mkEl('div', 'wa-row ' + side), b = mkEl('div', 'wa-b', text);
+  if (side === 'in') richText(b, text); row.appendChild(b); $('coBody').appendChild(row); $('coBody').scrollTop = 1e9; return row;
+}
+function coCtx() {
+  const H = getHistory().slice(0, 10);
+  if (!H.length) return 'Nessun dato di allenamento ancora: è la prima volta che si allena.';
+  return H.map(h => h.date + ' · ' + h.mode + ' · ' + h.who + ' · parlato ' + h.ratio + '% · parole deboli ' + h.weakCount + ((h.weakList || []).length ? ' (' + h.weakList.join(', ') + ')' : '') +
+    ' · domande ' + (h.qCount || 0) + ' · voto ' + (h.score != null ? h.score + '/10' : 'n/d') + ' · esito ' + ({ ok: 'raggiunto', mid: 'quasi', ko: 'non raggiunto' }[h.outcome] || 'n/d')).join('\n');
+}
+function coSys() {
+  const n = $('cName').value.trim(), c = $('cCompany').value.trim(), o = $('cOffer').value.trim();
+  return COACH_CORE + '\nParli in italiano a ' + (n || 'un venditore') + (c ? ' (' + c + ')' : '') + (o ? ', che vende ' + o : '') + '. Risposte brevi (massimo 170 parole), pratiche, con le frasi esatte da dire. Una sola domanda alla volta. Non ripetere i dati, usali.\nDati di allenamento recenti (dal più nuovo):\n' + coCtx();
+}
+function coInit() {
+  co.started = true; $('coBody').textContent = '';
+  const n = getHistory().length;
+  coMsg('in', 'Sono il Coach Straight Line. ' + (n ? 'Ho visto le tue ultime ' + Math.min(n, 10) + ' sessioni. ' : 'Non hai ancora sessioni: fai una chiamata o una chat e poi torna da me. ') + 'Dimmi cosa vuoi migliorare oggi, oppure scegli un argomento a sinistra. Niente scuse: si lavora.');
+}
+async function coSend(text) {
+  text = (text || '').trim(); if (!text || co.busy) return;
+  if (!co.started) coInit();
+  co.busy = true; coMsg('out', text); co.contents.push({ role: 'user', parts: [{ text }] }); $('coSt').textContent = 'sta scrivendo…';
+  try {
+    const row = coMsg('in', '…');
+    const out = (await genText(coSys(), co.contents.slice(-7), false, { fast: true, max: 600, onDelta: t => { richText(row.firstChild, t); $('coBody').scrollTop = 1e9; } })).trim();
+    richText(row.firstChild, out); co.contents.push({ role: 'model', parts: [{ text: out }] });
+  } catch (e) { co.contents.pop(); const rr = $('coBody').lastChild; if (rr && rr.textContent === '…') rr.remove(); coMsg('in', e.status === 429 ? 'Hai finito il limite gratuito per ora. Intanto usa "Analisi offline" nella scheda Chiamata o WhatsApp: è gratis e senza limiti.' : 'Errore: ' + e.message); }
+  $('coSt').textContent = 'pronto'; co.busy = false;
+}
+$('coSend').onclick = () => { const t = $('coInput').value; $('coInput').value = ''; coSend(t); };
+$('coInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('coSend').onclick(); });
+document.querySelectorAll('[data-coq]').forEach(b => b.onclick = () => coSend(b.dataset.coq));
+
+/* ===== v14: coach veloce, analisi offline, uso, AGC ===== */
+function richText(el, t) {
+  el.textContent = '';
+  String(t).split(/(\*\*[^*]+\*\*)/).forEach(p => { if (/^\*\*[^*]+\*\*$/.test(p)) el.appendChild(mkEl('strong', '', p.slice(2, -2))); else if (p) el.appendChild(document.createTextNode(p)); });
+}
+let agcGain = 1;
+function agc(raw, rms) {
+  if (rms > 0.004) { const want = Math.min(8, Math.max(0.5, 0.08 / rms)); agcGain += (want - agcGain) * (want < agcGain ? 0.5 : 0.08); }
+  const out = new Float32Array(raw.length);
+  for (let i = 0; i < raw.length; i++) { const v = raw[i] * agcGain; out[i] = v > 0.98 ? 0.98 : v < -0.98 ? -0.98 : v; }
+  return out;
+}
+function useCount(k, n) {
+  const d = new Date().toDateString(); let u; try { u = JSON.parse(localStorage.getItem('cc_use') || '{}'); } catch (e) { u = {}; }
+  if (u.d !== d) u = { d, req: 0, min: 0 };
+  u[k] = (u[k] || 0) + (n === undefined ? 1 : n);
+  try { localStorage.setItem('cc_use', JSON.stringify(u)); } catch (e) {}
+  const el = $('usage'); if (el) el.textContent = 'Oggi: ' + (u.req || 0) + ' richieste testo · ' + Math.round(u.min || 0) + ' min voce (il piano gratuito di Google ha dei limiti)';
+}
+useCount('req', 0);
+const DRILL = { APERTURA: 'registra solo i primi 4 secondi: nome, azienda, motivo, tono basso e sicuro. Ripetila finché suona da persona che comanda la chiamata.', DOMANDE: 'prima di nominare il prezzo fai 3 domande aperte (situazione, problema, urgenza) e usa le loro parole nella risposta.', PREZZO: 'rimanda il prezzo finché non hai fatto 2 domande e il cliente ti ha detto il suo problema.', LOOPING: 'a ogni "ci penso" o "costa troppo" rispondi con una sola domanda: "Capisco. Oltre a questo, c\'è qualcos\'altro che ti frena?"', CHIUSURA: 'chiudi ogni chiamata con giorno, ora e cosa succede dopo: "Domani alle 10 ti mando l\'anteprima, ti scrivo su WhatsApp?"', 'PAROLE DEBOLI': 'riscrivi la tua frase d\'apertura senza "scusi", "disturbo", "magari", "volevo solo".', RITMO: 'dopo ogni tua frase fai una domanda e taci finché non rispondono.' };
+function localCoach(lines) {
+  const U = lines.filter(x => x[0] === 'u').map(x => x[1]), M = lines.filter(x => x[0] === 'm').map(x => x[1]);
+  if (!U.length) return { text: 'Non c\'è ancora niente da analizzare: parla o scrivi qualcosa e riprova.', score: null };
+  const W = t => t.split(/\s+/).filter(Boolean).length, wc = U.map(W), uw = wc.reduce((a, b) => a + b, 0), tot = uw + M.map(W).reduce((a, b) => a + b, 0);
+  const first = U[0].toLowerCase(), notes = [], good = []; let score = 10;
+  const weakOpen = /\b(scusi|disturbo|magari|volevo solo|se ha un attimo|non so se)\b/.test(first), longOpen = wc[0] > 28, hasWho = /\b(sono|mi chiamo)\b/.test(first), generic = /\b(come sta|come va|tutto bene)\b/.test(first);
+  if (weakOpen) { score -= 2; notes.push(['APERTURA', '"scusi/disturbo/magari" ti mette subito in basso. Parti sicuro: nome, azienda, motivo in una frase.']); }
+  if (longOpen) { score -= 1; notes.push(['APERTURA', wc[0] + ' parole sono troppe: i primi secondi devono essere brevi, energici, con tono deciso.']); }
+  if (generic) { score -= 1; notes.push(['APERTURA', 'il "come sta?" generico suona da venditore. Vai dritto al perché chiami.']); }
+  if (!hasWho) { score -= 1; notes.push(['APERTURA', 'non ti presenti col nome: l\'autorità parte da lì.']); }
+  if (!weakOpen && hasWho && !longOpen) good.push('apertura pulita');
+  const isQ = t => /\?|(^|[.!]\s)(come|cosa|che cosa|quanto|quando|dove|perch[eé]|chi|quali?|avete|siete)\b/i.test(t), q = U.filter(isQ).length;
+  const pi = U.findIndex(t => /\b(prezzo|costa|euro|€|preventivo|sconto)\b/i.test(t));
+  if (q < 2) { score -= 2; notes.push(['DOMANDE', 'solo ' + q + '. Prima di proporre raccogli informazioni: situazione, problema, urgenza.']); } else if (q >= 3) good.push('buone domande');
+  if (pi >= 0 && U.slice(0, pi).filter(isQ).length < 2) { score -= 1; notes.push(['PREZZO', 'lo hai nominato prima di almeno 2 domande. Costruisci prima la certezza.']); }
+  const obj = /(non mi serve|ho già|costa|ci penso|non ho tempo|richiam|mandami|non mi interessa|troppo|più avanti|devo sentire)/i; let chk = 0, loops = 0, defend = 0;
+  lines.forEach((l, i) => { if (l[0] === 'm' && obj.test(l[1])) { const nx = lines.slice(i + 1).find(x => x[0] === 'u'); if (nx) { chk++; if (/\?|\b(cosa intende|in che senso|se potessi|quindi se ho capito|oltre a)\b/i.test(nx[1])) loops++; else if (W(nx[1]) > 35) defend++; } } });
+  if (chk && !loops) { score -= 2; notes.push(['LOOPING', chk + ' obiezioni e nessuna domanda di approfondimento. Dietro "ci penso" o "costa troppo" c\'è un altro motivo: chiedilo.']); } else if (loops) good.push('hai fatto looping');
+  if (defend) { score -= 1; notes.push(['LOOPING', defend + ' volte hai risposto con un papiro. Una frase e rilancia con una domanda.']); }
+  if (!U.slice(-4).some(t => /\b(domani|lunedì|martedì|mercoledì|giovedì|venerdì|alle \d|ti mando|vi mando|call|demo|anteprima|appuntamento|fissiamo|whatsapp)\b/i.test(t))) { score -= 2; notes.push(['CHIUSURA', 'manca un prossimo passo concreto (giorno, ora, cosa succede dopo): senza, la chiamata finisce nel vuoto.']); } else good.push('chiusura con passo concreto');
+  const low = ' ' + U.join(' ').toLowerCase() + ' ', weak = WEAK_WORDS.filter(w => new RegExp('(^|[\\s.,;!?])' + w.replace(/\s+/g, '\\s+') + '([\\s.,;!?]|$)', 'i').test(low));
+  if (weak.length >= 3) { score -= 1; notes.push(['PAROLE DEBOLI', weak.slice(0, 5).join(', ') + ': tagliale, fanno sembrare insicuri.']); }
+  const share = tot ? Math.round(uw / tot * 100) : 0;
+  if (share > 62) { score -= 1; notes.push(['RITMO', 'parli per il ' + share + '% del tempo. Domanda, ascolta, poi parla.']); }
+  score = Math.max(1, Math.min(10, score));
+  const text = 'ANALISI OFFLINE (gratis, senza API)\n' + (good.length ? 'Bene: ' + good.join(', ') + '.\n' : '') + (notes.length ? notes.map(n => '• ' + n[0] + ': ' + n[1]).join('\n') : '• Niente di grave: continua così e alza la difficoltà.') +
+    '\n\nEsercizio per la prossima volta: ' + (notes.length ? DRILL[notes[0][0]] : 'prova la difficoltà Dura o la modalità Reale.') + '\n\nPunteggio complessivo: ' + score + ' su 10';
+  return { text, score };
+}
+$('fbLocal').onclick = () => {
+  const r = localCoach(lines); $('localRep').style.display = 'block'; $('localRep').textContent = r.text;
+  if (r.score) { autoSave(); if (savedId) updateEntry(savedId, { score: r.score }); }
+};
+$('waLocal').onclick = () => {
+  const r = localCoach(wa.lines); $('waReport').style.display = 'block'; $('waReport').textContent = r.text;
+  if (r.score) waSave(r.score);
+};
+
+/* ===== v15: scala dei livelli ===== */
+function renderLadder() {
+  const box = $('ladder'); if (!box) return; box.textContent = '';
+  const H = getHistory(), done = new Set(H.filter(h => h.outcome === 'ok' || (h.score != null && h.score >= 7)).map(h => h.who)); let n = 0;
+  Object.keys(WHO).forEach(k => {
+    const full = WHO[k][0], m = full.match(/^Lvl (\d+) • (.*?)(?: \((.*?)\))?$/), num = m ? +m[1] : 1;
+    const b = mkEl('button', 'lv' + ($('who').value === k ? ' on' : '') + (done.has(full) ? ' done' : '') + (k === 'lupo' ? ' boss' : '')); b.type = 'button'; b.title = full;
+    b.appendChild(mkEl('b', '', k === 'lupo' ? '★' : String(num))); b.appendChild(mkEl('span', '', m && m[3] ? m[3] : full)); b.appendChild(mkEl('small', '', '★'.repeat(Math.min(5, Math.ceil(num / 2.6)))));
+    if (done.has(full)) n++; b.onclick = () => { $('who').value = k; $('who').onchange(); };
+    box.appendChild(b);
+  });
+  $('ladderProg').textContent = n + '/' + Object.keys(WHO).length + ' superati';
+}
+{ const prev = $('who').onchange; $('who').onchange = function () { if (prev) prev.apply(this, arguments); renderLadder(); }; }
+renderLadder();
+</script>
+</body>
+</html>
